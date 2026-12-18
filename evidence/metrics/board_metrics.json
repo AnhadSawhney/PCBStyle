@@ -1,0 +1,4687 @@
+{
+ "LJ_TriangleNode_2026": {
+  "board": "LJ_TriangleNode",
+  "kicad_version": "20260206",
+  "cu_layers": 2,
+  "thickness": 0.6,
+  "bbox_mm": [
+   21.48,
+   41.67
+  ],
+  "n_fp": 168,
+  "n_pads": 691,
+  "n_seg": 512,
+  "n_arc": 0,
+  "n_via": 120,
+  "pads_per_cm2": 77.2,
+  "width_hist_lenweighted_%": [
+   [
+    0.15,
+    48.3
+   ],
+   [
+    0.2,
+    36.2
+   ],
+   [
+    0.45,
+    10.1
+   ],
+   [
+    0.4,
+    4.2
+   ],
+   [
+    0.3,
+    1.2
+   ]
+  ],
+  "width_hist_signal": [
+   [
+    0.15,
+    71.0
+   ],
+   [
+    0.2,
+    21.4
+   ],
+   [
+    0.45,
+    4.8
+   ],
+   [
+    0.4,
+    2.3
+   ],
+   [
+    0.3,
+    0.6
+   ]
+  ],
+  "width_hist_power": [
+   [
+    0.2,
+    56.8
+   ],
+   [
+    0.45,
+    17.4
+   ],
+   [
+    0.15,
+    16.8
+   ],
+   [
+    0.4,
+    6.9
+   ],
+   [
+    0.3,
+    2.1
+   ]
+  ],
+  "total_track_mm": 607.1,
+  "angle_%_lenweighted": {
+   "135": 15.4,
+   "45": 16.1,
+   "0": 19.4,
+   "90": 47.3,
+   "other": 1.7
+  },
+  "angle_by_layer": {
+   "F.Cu": {
+    "135": 18.1,
+    "45": 18.0,
+    "0": 37.8,
+    "90": 15.6,
+    "other": 10.5
+   },
+   "B.Cu": {
+    "0": 16.1,
+    "135": 14.8,
+    "90": 53.1,
+    "45": 15.8,
+    "other": 0.1
+   }
+  },
+  "turns_%": {
+   "135": 1.1,
+   "45": 90.9,
+   "90": 3.4,
+   "other": 1.7,
+   "straight": 2.9
+  },
+  "chamfer_diag_len_mm": {
+   "n": 114,
+   "p10": 0.383,
+   "median": 0.7,
+   "p90": 2.546
+  },
+  "parallel_diffnet_gap_hist": [
+   [
+    0.2,
+    13.6
+   ],
+   [
+    0.168,
+    10.5
+   ],
+   [
+    0.15,
+    9.4
+   ],
+   [
+    0.55,
+    7.9
+   ],
+   [
+    0.7,
+    7.3
+   ],
+   [
+    0.486,
+    6.3
+   ],
+   [
+    0.25,
+    5.8
+   ],
+   [
+    0.9,
+    5.2
+   ],
+   [
+    0.805,
+    3.1
+   ],
+   [
+    0.45,
+    2.6
+   ]
+  ],
+  "parallel_diffnet_pitch_hist": [
+   [
+    0.35,
+    14.1
+   ],
+   [
+    0.318,
+    10.5
+   ],
+   [
+    0.7,
+    7.9
+   ],
+   [
+    0.6,
+    7.3
+   ],
+   [
+    0.9,
+    7.3
+   ],
+   [
+    0.636,
+    6.3
+   ],
+   [
+    1.05,
+    5.2
+   ],
+   [
+    0.45,
+    4.7
+   ],
+   [
+    0.3,
+    3.7
+   ],
+   [
+    0.955,
+    3.1
+   ]
+  ],
+  "parallel_gap_stats": {
+   "n": 191,
+   "min": 0.15,
+   "p10": 0.154,
+   "median": 0.36
+  },
+  "track_to_pad_gap": {
+   "n": 805,
+   "min": 0.059,
+   "p5": 0.132,
+   "p25": 0.225,
+   "hist": [
+    [
+     0.4,
+     17.8
+    ],
+    [
+     0.15,
+     7.6
+    ],
+    [
+     0.55,
+     5.8
+    ],
+    [
+     0.51,
+     4.2
+    ],
+    [
+     0.23,
+     4.1
+    ],
+    [
+     0.13,
+     3.9
+    ],
+    [
+     0.47,
+     3.7
+    ],
+    [
+     0.45,
+     3.5
+    ]
+   ]
+  },
+  "via_size_drill_hist": [
+   [
+    "0.4/0.15",
+    100.0
+   ]
+  ],
+  "gnd_via_nn_mm": {
+   "n": 63,
+   "p10": 0.875,
+   "median": 1.259
+  },
+  "diffnet_via_pitch": {
+   "min": 0.778,
+   "p10": 0.873,
+   "median": 1.2,
+   "hist": [
+    [
+     1.2,
+     11.1
+    ],
+    [
+     1.02,
+     8.3
+    ],
+    [
+     1.42,
+     5.6
+    ],
+    [
+     0.95,
+     5.6
+    ],
+    [
+     1.32,
+     5.6
+    ],
+    [
+     1.41,
+     5.6
+    ]
+   ]
+  },
+  "via_in_smd_pad": 14,
+  "via_to_samenet_pad_edge_mm": {
+   "p10": 0.064,
+   "median": 0.078,
+   "p90": 0.364
+  },
+  "fp_rotation": {
+   "orth": 163,
+   "45": 5
+  },
+  "fp_layer": {
+   "F.Cu": 144,
+   "B.Cu": 24
+  },
+  "fp_grid_%": {
+   "0.01": 57.1,
+   "0.025": 20.8,
+   "0.05": 17.9,
+   "0.1": 8.3,
+   "0.127": 0.0,
+   "0.25": 0.6,
+   "0.5": 0.0,
+   "1.0": 0.0
+  },
+  "seg_endpoint_grid_%": {
+   "0.005": 58.7,
+   "0.01": 34.4,
+   "0.025": 40.6,
+   "0.05": 28.8,
+   "0.1": 6.2,
+   "0.25": 0.6
+  },
+  "seg_ends_on_pad_center": 150,
+  "zones": {
+   "n": 55,
+   "keepouts": 1,
+   "by_layer": {
+    "F.Cu": 33,
+    "F.Cu+B.Cu": 2,
+    "B.Cu": 20
+   },
+   "connect": {
+    "yes": 55
+   },
+   "clearance": {
+    "0.15": 53,
+    "0.1": 2
+   },
+   "min_thickness": {
+    "0.125": 12,
+    "0.15": 43
+   },
+   "thermal_gap/bridge": {
+    "0.5/0.5": 55
+   },
+   "nets_top": [
+    [
+     "+5V",
+     27
+    ],
+    [
+     "/RS485_DE",
+     3
+    ],
+    [
+     "/STR0_DI",
+     2
+    ],
+    [
+     "/STR2_DI",
+     2
+    ],
+    [
+     "GND",
+     2
+    ],
+    [
+     "/STR3_DI",
+     1
+    ],
+    [
+     "Net-(D128-DO)",
+     1
+    ],
+    [
+     "Net-(D45-DO)",
+     1
+    ]
+   ],
+   "small_shape_zones(<25mm2)": 52,
+   "priorities": {
+    "3": 1,
+    "12": 6,
+    "46": 1,
+    "14": 1,
+    "10": 1,
+    "6": 1,
+    "34": 1,
+    "17": 2,
+    "15": 1,
+    "9": 1,
+    "5": 1,
+    "16": 2,
+    "18": 1,
+    "19": 1,
+    "26": 1,
+    "20": 1,
+    "7": 1,
+    "24": 1,
+    "8": 1,
+    "4": 1,
+    "13": 1,
+    "22": 1,
+    "2": 1,
+    "21": 1,
+    "11": 1,
+    "23": 1,
+    "0": 1,
+    "1": 1,
+    "31": 1,
+    "28": 1,
+    "32": 1,
+    "35": 1,
+    "45": 1,
+    "30": 1,
+    "44": 1,
+    "27": 1,
+    "36": 1,
+    "33": 1,
+    "41": 1,
+    "40": 1,
+    "38": 1,
+    "29": 1,
+    "25": 1,
+    "39": 1,
+    "47": 1,
+    "37": 1,
+    "43": 1,
+    "42": 1
+   },
+   "hatch": 0,
+   "outline_edge_angle_%": {
+    "0": 18.5,
+    "90": 7.8,
+    "other": 71.1,
+    "135": 1.2,
+    "45": 1.3
+   }
+  },
+  "silk_ref_visible/hidden": [
+   0,
+   96
+  ],
+  "silk_ref_size_thick": [],
+  "silk_gr_text": [
+   [
+    [
+     0.8,
+     0.15
+    ],
+    3
+   ]
+  ],
+  "pro_rules": {
+   "min_clearance": 0.15,
+   "min_connection": 0.1,
+   "min_copper_edge_clearance": 0.3,
+   "min_groove_width": 0.0,
+   "min_hole_clearance": 0.25,
+   "min_hole_to_hole": 0.25,
+   "min_microvia_diameter": 0.0,
+   "min_microvia_drill": 0.0,
+   "min_resolved_spokes": 2,
+   "min_silk_clearance": 0.0,
+   "min_text_height": 0.8,
+   "min_text_thickness": 0.08,
+   "min_through_hole_diameter": 0.3,
+   "min_track_width": 0.15,
+   "min_via_annular_width": 0.15,
+   "min_via_diameter": 0.4,
+   "use_height_for_length_calcs": true
+  },
+  "pro_track_widths": [
+   0.0
+  ],
+  "pro_vias": [
+   {
+    "diameter": 0.0,
+    "drill": 0.0
+   },
+   {
+    "diameter": 0.4,
+    "drill": 0.15
+   }
+  ],
+  "pro_classes": [
+   {
+    "name": "Default",
+    "clearance": 0.1,
+    "track_width": 0.1,
+    "via_diameter": 0.3,
+    "via_drill": 0.15,
+    "diff_pair_width": 0.1,
+    "diff_pair_gap": 0.1
+   }
+  ],
+  "pro_patterns": [],
+  "pro_teardrops": [
+   {
+    "td_onpthpad": true,
+    "td_onroundshapesonly": false,
+    "td_onsmdpad": true,
+    "td_ontrackend": true,
+    "td_onvia": true
+   }
+  ],
+  "netclasses_pcb": [],
+  "stackup": [
+   {
+    "name": "F.SilkS",
+    "type": "Top Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Paste",
+    "type": "Top Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Mask",
+    "type": "Top Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 1",
+    "type": "core",
+    "thickness": 0.51,
+    "material": "FR4",
+    "epsilon_r": "4.5"
+   },
+   {
+    "name": "B.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Mask",
+    "type": "Bottom Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Paste",
+    "type": "Bottom Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.SilkS",
+    "type": "Bottom Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   }
+  ],
+  "teardrop_zones": 79,
+  "via_teardrops": 120
+ },
+ "LJ_CentralController_2026_humanFB": {
+  "board": "LJ_CentralController",
+  "kicad_version": "20260206",
+  "cu_layers": 6,
+  "thickness": 1.0,
+  "bbox_mm": [
+   160.7,
+   87.2
+  ],
+  "n_fp": 384,
+  "n_pads": 2156,
+  "n_seg": 1799,
+  "n_arc": 0,
+  "n_via": 982,
+  "pads_per_cm2": 15.4,
+  "width_hist_lenweighted_%": [
+   [
+    0.3,
+    54.9
+   ],
+   [
+    0.25,
+    28.0
+   ],
+   [
+    0.35,
+    11.7
+   ],
+   [
+    0.2,
+    1.6
+   ],
+   [
+    0.6,
+    1.2
+   ],
+   [
+    1.15,
+    1.0
+   ],
+   [
+    2.0,
+    0.6
+   ],
+   [
+    0.4,
+    0.5
+   ],
+   [
+    0.5,
+    0.4
+   ],
+   [
+    0.8,
+    0.1
+   ]
+  ],
+  "width_hist_signal": [
+   [
+    0.3,
+    57.4
+   ],
+   [
+    0.25,
+    29.0
+   ],
+   [
+    0.35,
+    11.7
+   ],
+   [
+    0.2,
+    1.5
+   ],
+   [
+    0.5,
+    0.3
+   ],
+   [
+    0.6,
+    0.0
+   ]
+  ],
+  "width_hist_power": [
+   [
+    0.3,
+    36.5
+   ],
+   [
+    0.25,
+    20.8
+   ],
+   [
+    0.35,
+    11.8
+   ],
+   [
+    0.6,
+    9.9
+   ],
+   [
+    1.15,
+    7.9
+   ],
+   [
+    2.0,
+    5.0
+   ],
+   [
+    0.4,
+    3.9
+   ],
+   [
+    0.2,
+    2.2
+   ],
+   [
+    0.5,
+    1.2
+   ],
+   [
+    0.8,
+    0.8
+   ]
+  ],
+  "total_track_mm": 2300.3,
+  "angle_%_lenweighted": {
+   "45": 14.4,
+   "90": 51.0,
+   "135": 18.9,
+   "0": 15.7
+  },
+  "angle_by_layer": {
+   "F.Cu": {
+    "45": 11.6,
+    "90": 53.1,
+    "135": 18.0,
+    "0": 17.3
+   },
+   "B.Cu": {
+    "90": 42.8,
+    "135": 22.6,
+    "45": 25.6,
+    "0": 9.0
+   }
+  },
+  "turns_%": {
+   "45": 95.6,
+   "90": 1.7,
+   "straight": 1.7,
+   "135": 0.7,
+   "other": 0.3
+  },
+  "chamfer_diag_len_mm": {
+   "n": 351,
+   "p10": 0.212,
+   "median": 0.707,
+   "p90": 4.948
+  },
+  "parallel_diffnet_gap_hist": [
+   [
+    0.3,
+    23.3
+   ],
+   [
+    0.2,
+    14.3
+   ],
+   [
+    0.7,
+    8.6
+   ],
+   [
+    0.9,
+    6.2
+   ],
+   [
+    0.25,
+    5.9
+   ],
+   [
+    0.195,
+    4.2
+   ],
+   [
+    0.75,
+    3.6
+   ],
+   [
+    0.67,
+    2.8
+   ],
+   [
+    0.69,
+    2.7
+   ],
+   [
+    0.45,
+    1.9
+   ]
+  ],
+  "parallel_diffnet_pitch_hist": [
+   [
+    0.5,
+    16.5
+   ],
+   [
+    0.65,
+    14.1
+   ],
+   [
+    1.0,
+    12.0
+   ],
+   [
+    0.6,
+    10.9
+   ],
+   [
+    1.2,
+    6.3
+   ],
+   [
+    0.495,
+    4.6
+   ],
+   [
+    1.02,
+    3.1
+   ],
+   [
+    0.45,
+    3.0
+   ],
+   [
+    0.99,
+    2.8
+   ],
+   [
+    0.75,
+    1.9
+   ]
+  ],
+  "parallel_gap_stats": {
+   "n": 828,
+   "min": 0.127,
+   "p10": 0.2,
+   "median": 0.3
+  },
+  "track_to_pad_gap": {
+   "n": 3167,
+   "min": -0.09,
+   "p5": 0.155,
+   "p25": 0.25,
+   "hist": [
+    [
+     0.2,
+     11.3
+    ],
+    [
+     0.3,
+     9.6
+    ],
+    [
+     0.28,
+     6.5
+    ],
+    [
+     0.25,
+     6.4
+    ],
+    [
+     0.47,
+     5.2
+    ],
+    [
+     0.53,
+     4.5
+    ],
+    [
+     0.39,
+     4.5
+    ],
+    [
+     0.56,
+     4.0
+    ]
+   ]
+  },
+  "via_size_drill_hist": [
+   [
+    "0.6/0.3",
+    100.0
+   ]
+  ],
+  "gnd_via_nn_mm": {
+   "n": 12,
+   "p10": 0.8,
+   "median": 0.8
+  },
+  "diffnet_via_pitch": {
+   "min": 0.8,
+   "p10": 0.86,
+   "median": 1.0,
+   "hist": [
+    [
+     0.9,
+     22.4
+    ],
+    [
+     1.0,
+     11.2
+    ],
+    [
+     1.2,
+     10.6
+    ],
+    [
+     1.5,
+     7.4
+    ],
+    [
+     0.92,
+     5.9
+    ],
+    [
+     0.8,
+     5.6
+    ]
+   ]
+  },
+  "via_in_smd_pad": 9,
+  "via_to_samenet_pad_edge_mm": {
+   "p10": 0.495,
+   "median": 0.625,
+   "p90": 1.499
+  },
+  "fp_rotation": {
+   "orth": 382,
+   "45": 2
+  },
+  "fp_layer": {
+   "F.Cu": 383,
+   "B.Cu": 1
+  },
+  "fp_grid_%": {
+   "0.01": 87.5,
+   "0.025": 82.0,
+   "0.05": 80.5,
+   "0.1": 49.0,
+   "0.127": 0.0,
+   "0.25": 13.5,
+   "0.5": 7.0,
+   "1.0": 3.4
+  },
+  "seg_endpoint_grid_%": {
+   "0.005": 73.6,
+   "0.01": 48.1,
+   "0.025": 49.1,
+   "0.05": 35.9,
+   "0.1": 19.3,
+   "0.25": 3.3
+  },
+  "seg_ends_on_pad_center": 900,
+  "zones": {
+   "n": 167,
+   "keepouts": 6,
+   "by_layer": {
+    "F.Cu": 144,
+    "F.Cu+B.Cu+In1.Cu+In2.Cu+In3.Cu+In4.Cu": 2,
+    "B.Cu": 1,
+    "B.Cu+In1.Cu+In2.Cu+In3.Cu+In4.Cu": 1,
+    "In1.Cu": 1,
+    "In1.Cu+In2.Cu+In3.Cu+In4.Cu": 1,
+    "In2.Cu": 5,
+    "In3.Cu": 11,
+    "In4.Cu": 1
+   },
+   "connect": {
+    "yes": 151,
+    "thermal": 16
+   },
+   "clearance": {
+    "0.15": 146,
+    "0.4": 13,
+    "0.5": 3,
+    "0.2": 2,
+    "0.25": 1,
+    "0.45": 2
+   },
+   "min_thickness": {
+    "0.15": 160,
+    "0.2": 2,
+    "0.25": 5
+   },
+   "thermal_gap/bridge": {
+    "0.5/0.5": 25,
+    "0.2/0.2": 142
+   },
+   "nets_top": [
+    [
+     "+5V_ISH_LEDS",
+     51
+    ],
+    [
+     "+3.3V_ALWAYSON",
+     8
+    ],
+    [
+     "+48V_XT60",
+     7
+    ],
+    [
+     "/+5V_IMU_FUSED",
+     6
+    ],
+    [
+     "+5V_DIRECT_PROTECTED",
+     6
+    ],
+    [
+     "GND",
+     4
+    ],
+    [
+     "+5V_FPGA",
+     4
+    ],
+    [
+     "Net-(D6-K)",
+     4
+    ]
+   ],
+   "small_shape_zones(<25mm2)": 139,
+   "priorities": {
+    "3": 1,
+    "49": 25,
+    "64": 2,
+    "26": 2,
+    "28": 8,
+    "1": 1,
+    "48": 19,
+    "41": 4,
+    "45": 1,
+    "36": 2,
+    "34": 1,
+    "56": 2,
+    "51": 18,
+    "23": 4,
+    "4": 1,
+    "32": 1,
+    "57": 2,
+    "22": 2,
+    "50": 1,
+    "44": 1,
+    "63": 1,
+    "29": 1,
+    "43": 1,
+    "59": 2,
+    "40": 2,
+    "27": 1,
+    "5": 1,
+    "62": 2,
+    "25": 2,
+    "10": 1,
+    "35": 1,
+    "53": 1,
+    "9": 1,
+    "20": 2,
+    "52": 1,
+    "17": 1,
+    "70": 1,
+    "60": 2,
+    "30": 1,
+    "15": 2,
+    "11": 1,
+    "31": 1,
+    "24": 3,
+    "19": 1,
+    "61": 1,
+    "39": 2,
+    "42": 1,
+    "16": 1,
+    "38": 2,
+    "18": 1,
+    "46": 1,
+    "2": 1,
+    "21": 1,
+    "58": 1,
+    "55": 1,
+    "33": 1,
+    "54": 1,
+    "47": 1,
+    "71": 1,
+    "7": 1,
+    "13": 1,
+    "12": 1,
+    "0": 1,
+    "14": 1,
+    "6": 2,
+    "37": 1,
+    "73": 1,
+    "8": 2,
+    "66": 2,
+    "65": 2,
+    "67": 1,
+    "68": 1,
+    "72": 1,
+    "69": 1
+   },
+   "hatch": 0,
+   "outline_edge_angle_%": {
+    "0": 54.4,
+    "90": 39.4,
+    "135": 1.6,
+    "other": 2.9,
+    "45": 1.8
+   }
+  },
+  "silk_ref_visible/hidden": [
+   118,
+   258
+  ],
+  "silk_ref_size_thick": [
+   [
+    [
+     1.0,
+     0.15
+    ],
+    117
+   ],
+   [
+    [
+     0.8,
+     0.15
+    ],
+    1
+   ]
+  ],
+  "silk_gr_text": [
+   [
+    [
+     2.0,
+     0.3
+    ],
+    24
+   ],
+   [
+    [
+     1.5,
+     0.25
+    ],
+    4
+   ],
+   [
+    [
+     1.5,
+     0.3
+    ],
+    1
+   ]
+  ],
+  "pro_rules": {
+   "min_clearance": 0.0,
+   "min_connection": 0.0,
+   "min_copper_edge_clearance": 0.5,
+   "min_groove_width": 0.0,
+   "min_hole_clearance": 0.25,
+   "min_hole_to_hole": 0.25,
+   "min_microvia_diameter": 0.2,
+   "min_microvia_drill": 0.1,
+   "min_resolved_spokes": 2,
+   "min_silk_clearance": 0.0,
+   "min_text_height": 0.8,
+   "min_text_thickness": 0.08,
+   "min_through_hole_diameter": 0.3,
+   "min_track_width": 0.2,
+   "min_via_annular_width": 0.1,
+   "min_via_diameter": 0.5,
+   "use_height_for_length_calcs": true
+  },
+  "pro_track_widths": [],
+  "pro_vias": [],
+  "pro_classes": [
+   {
+    "name": "Default",
+    "clearance": 0.2,
+    "track_width": 0.2,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "diff_pair_width": 0.2,
+    "diff_pair_gap": 0.25
+   }
+  ],
+  "pro_patterns": [],
+  "pro_teardrops": [
+   {
+    "td_onpthpad": true,
+    "td_onroundshapesonly": false,
+    "td_onsmdpad": true,
+    "td_ontrackend": false,
+    "td_onvia": true
+   }
+  ],
+  "netclasses_pcb": [],
+  "stackup": [
+   {
+    "name": "F.SilkS",
+    "type": "Top Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Paste",
+    "type": "Top Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Mask",
+    "type": "Top Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 1",
+    "type": "prepreg",
+    "thickness": 0.095,
+    "material": "FR4",
+    "epsilon_r": "4.1"
+   },
+   {
+    "name": "In1.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 2",
+    "type": "core",
+    "thickness": 0.23,
+    "material": "FR4",
+    "epsilon_r": "4.5"
+   },
+   {
+    "name": "In2.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 3",
+    "type": "prepreg",
+    "thickness": 0.12,
+    "material": "FR4",
+    "epsilon_r": "4.1"
+   },
+   {
+    "name": "In3.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 4",
+    "type": "core",
+    "thickness": 0.23,
+    "material": "FR4",
+    "epsilon_r": "4.5"
+   },
+   {
+    "name": "In4.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 5",
+    "type": "prepreg",
+    "thickness": 0.095,
+    "material": "FR4",
+    "epsilon_r": "4.1"
+   },
+   {
+    "name": "B.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Mask",
+    "type": "Bottom Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Paste",
+    "type": "Bottom Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.SilkS",
+    "type": "Bottom Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   }
+  ],
+  "teardrop_zones": 0,
+  "via_teardrops": 0
+ },
+ "TET_LED_Board_2025": {
+  "board": "TET_LED_Board",
+  "kicad_version": "20241229",
+  "cu_layers": 2,
+  "thickness": 1.0,
+  "bbox_mm": [
+   290.0,
+   30.97
+  ],
+  "n_fp": 168,
+  "n_pads": 380,
+  "n_seg": 493,
+  "n_arc": 0,
+  "n_via": 0,
+  "pads_per_cm2": 4.2,
+  "width_hist_lenweighted_%": [
+   [
+    0.6,
+    75.1
+   ],
+   [
+    0.25,
+    13.9
+   ],
+   [
+    1.25,
+    4.6
+   ],
+   [
+    0.4,
+    2.8
+   ],
+   [
+    0.5,
+    2.7
+   ],
+   [
+    0.2,
+    0.7
+   ],
+   [
+    2.2,
+    0.2
+   ]
+  ],
+  "width_hist_signal": [
+   [
+    0.6,
+    77.9
+   ],
+   [
+    0.25,
+    13.8
+   ],
+   [
+    1.25,
+    4.8
+   ],
+   [
+    0.5,
+    2.8
+   ],
+   [
+    0.2,
+    0.7
+   ]
+  ],
+  "width_hist_power": [
+   [
+    0.4,
+    77.3
+   ],
+   [
+    0.25,
+    16.7
+   ],
+   [
+    2.2,
+    6.0
+   ]
+  ],
+  "total_track_mm": 1324.8,
+  "angle_%_lenweighted": {
+   "90": 7.3,
+   "0": 57.9,
+   "135": 15.1,
+   "45": 19.7
+  },
+  "angle_by_layer": {
+   "F.Cu": {
+    "90": 7.3,
+    "0": 57.9,
+    "135": 15.1,
+    "45": 19.7
+   }
+  },
+  "turns_%": {
+   "straight": 2.4,
+   "45": 95.0,
+   "135": 0.6,
+   "90": 2.1
+  },
+  "chamfer_diag_len_mm": {
+   "n": 77,
+   "p10": 0.535,
+   "median": 1.308,
+   "p90": 3.111
+  },
+  "parallel_diffnet_gap_hist": [
+   [
+    0.151,
+    40.3
+   ],
+   [
+    0.175,
+    6.7
+   ],
+   [
+    0.476,
+    5.2
+   ],
+   [
+    0.828,
+    4.5
+   ],
+   [
+    0.2,
+    3.0
+   ],
+   [
+    0.178,
+    3.0
+   ],
+   [
+    0.15,
+    3.0
+   ],
+   [
+    0.211,
+    2.2
+   ],
+   [
+    0.45,
+    1.5
+   ],
+   [
+    0.25,
+    1.5
+   ]
+  ],
+  "parallel_diffnet_pitch_hist": [
+   [
+    0.751,
+    23.1
+   ],
+   [
+    1.076,
+    17.2
+   ],
+   [
+    0.6,
+    6.7
+   ],
+   [
+    0.576,
+    5.2
+   ],
+   [
+    1.428,
+    4.5
+   ],
+   [
+    0.8,
+    3.0
+   ],
+   [
+    0.778,
+    3.0
+   ],
+   [
+    0.4,
+    3.0
+   ],
+   [
+    0.636,
+    2.2
+   ],
+   [
+    0.5,
+    1.5
+   ]
+  ],
+  "parallel_gap_stats": {
+   "n": 134,
+   "min": 0.121,
+   "p10": 0.151,
+   "median": 0.175
+  },
+  "track_to_pad_gap": {
+   "n": 633,
+   "min": -0.077,
+   "p5": 0.107,
+   "p25": 0.151,
+   "hist": [
+    [
+     0.15,
+     16.1
+    ],
+    [
+     0.35,
+     16.0
+    ],
+    [
+     0.17,
+     7.0
+    ],
+    [
+     0.55,
+     5.5
+    ],
+    [
+     0.2,
+     4.6
+    ],
+    [
+     0.53,
+     3.9
+    ],
+    [
+     0.25,
+     3.8
+    ],
+    [
+     0.29,
+     3.6
+    ]
+   ]
+  },
+  "via_size_drill_hist": [],
+  "fp_rotation": {
+   "orth": 161,
+   "45": 6,
+   "other": 1
+  },
+  "fp_layer": {
+   "F.Cu": 168
+  },
+  "fp_grid_%": {
+   "0.01": 89.3,
+   "0.025": 48.2,
+   "0.05": 43.5,
+   "0.1": 39.3,
+   "0.127": 0.0,
+   "0.25": 12.5,
+   "0.5": 10.7,
+   "1.0": 3.6
+  },
+  "seg_endpoint_grid_%": {
+   "0.005": 49.3,
+   "0.01": 30.3,
+   "0.025": 26.6,
+   "0.05": 20.9,
+   "0.1": 16.6,
+   "0.25": 1.6
+  },
+  "seg_ends_on_pad_center": 217,
+  "zones": {
+   "n": 7,
+   "keepouts": 2,
+   "by_layer": {
+    "F.Cu": 7
+   },
+   "connect": {
+    "yes": 7
+   },
+   "clearance": {
+    "0.15": 3,
+    "0.2": 2,
+    "0.25": 2
+   },
+   "min_thickness": {
+    "0.25": 4,
+    "0.15": 3
+   },
+   "thermal_gap/bridge": {
+    "0.5/0.5": 7
+   },
+   "nets_top": [
+    [
+     "+19.5V",
+     2
+    ],
+    [
+     "/BLUE_PWM",
+     1
+    ],
+    [
+     "/GREEN_PWM",
+     1
+    ],
+    [
+     "GND",
+     1
+    ],
+    [
+     "Net-(D19-A)",
+     1
+    ],
+    [
+     "+45V",
+     1
+    ]
+   ],
+   "small_shape_zones(<25mm2)": 3,
+   "priorities": {
+    "2": 1,
+    "5": 1,
+    "6": 1,
+    "1": 1,
+    "0": 1,
+    "3": 1,
+    "4": 1
+   },
+   "hatch": 0,
+   "outline_edge_angle_%": {
+    "other": 7.4,
+    "0": 79.5,
+    "45": 0.5,
+    "90": 11.7,
+    "135": 0.9
+   }
+  },
+  "silk_ref_visible/hidden": [
+   62,
+   106
+  ],
+  "silk_ref_size_thick": [
+   [
+    [
+     1.0,
+     0.15
+    ],
+    62
+   ]
+  ],
+  "silk_gr_text": [
+   [
+    [
+     1.0,
+     0.15
+    ],
+    3
+   ],
+   [
+    [
+     1.5,
+     0.25
+    ],
+    2
+   ],
+   [
+    [
+     1.75,
+     0.2
+    ],
+    1
+   ]
+  ],
+  "pro_rules": {
+   "min_clearance": 0.12,
+   "min_connection": 0.0,
+   "min_copper_edge_clearance": 0.3,
+   "min_groove_width": 0.0,
+   "min_hole_clearance": 0.15,
+   "min_hole_to_hole": 0.25,
+   "min_microvia_diameter": 0.2,
+   "min_microvia_drill": 0.1,
+   "min_resolved_spokes": 2,
+   "min_silk_clearance": 0.0,
+   "min_text_height": 0.8,
+   "min_text_thickness": 0.08,
+   "min_through_hole_diameter": 0.3,
+   "min_track_width": 0.12,
+   "min_via_annular_width": 0.15,
+   "min_via_diameter": 0.5,
+   "use_height_for_length_calcs": true
+  },
+  "pro_track_widths": [
+   0.0,
+   0.1016,
+   0.2,
+   0.25,
+   0.4,
+   0.45,
+   0.6,
+   1.0,
+   1.25,
+   2.0
+  ],
+  "pro_vias": [
+   {
+    "diameter": 0.0,
+    "drill": 0.0
+   }
+  ],
+  "pro_classes": [
+   {
+    "name": "Default",
+    "clearance": 0.12,
+    "track_width": 0.25,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "diff_pair_width": 0.2,
+    "diff_pair_gap": 0.25
+   },
+   {
+    "name": "LED",
+    "clearance": 0.15,
+    "track_width": 0.6,
+    "via_diameter": null,
+    "via_drill": null,
+    "diff_pair_width": null,
+    "diff_pair_gap": null
+   }
+  ],
+  "pro_patterns": [
+   {
+    "netclass": "LED",
+    "pattern": "+45V"
+   },
+   {
+    "netclass": "LED",
+    "pattern": "Net-(D*)"
+   }
+  ],
+  "pro_teardrops": [
+   {
+    "td_onpthpad": true,
+    "td_onroundshapesonly": false,
+    "td_onsmdpad": true,
+    "td_ontrackend": false,
+    "td_onvia": true
+   }
+  ],
+  "netclasses_pcb": [],
+  "stackup": [
+   {
+    "name": "F.SilkS",
+    "type": "Top Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Paste",
+    "type": "Top Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Mask",
+    "type": "Top Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 1",
+    "type": "core",
+    "thickness": 0.91,
+    "material": "FR4",
+    "epsilon_r": "4.5"
+   },
+   {
+    "name": "B.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Mask",
+    "type": "Bottom Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Paste",
+    "type": "Bottom Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.SilkS",
+    "type": "Bottom Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   }
+  ],
+  "teardrop_zones": 0,
+  "via_teardrops": 0
+ },
+ "TET_MCU_Board_2025": {
+  "board": "TET_MCU_Board",
+  "kicad_version": "20241229",
+  "cu_layers": 2,
+  "thickness": 1.0,
+  "bbox_mm": [
+   130.75,
+   32.0
+  ],
+  "n_fp": 99,
+  "n_pads": 323,
+  "n_seg": 634,
+  "n_arc": 6,
+  "n_via": 461,
+  "pads_per_cm2": 7.7,
+  "width_hist_lenweighted_%": [
+   [
+    0.25,
+    63.7
+   ],
+   [
+    0.5,
+    9.3
+   ],
+   [
+    0.8,
+    8.6
+   ],
+   [
+    0.3,
+    6.2
+   ],
+   [
+    0.6,
+    4.0
+   ],
+   [
+    2.0,
+    3.5
+   ],
+   [
+    1.0,
+    2.8
+   ],
+   [
+    0.43,
+    0.7
+   ],
+   [
+    0.2,
+    0.5
+   ],
+   [
+    0.32,
+    0.2
+   ],
+   [
+    0.63,
+    0.2
+   ],
+   [
+    0.62,
+    0.1
+   ],
+   [
+    0.64,
+    0.1
+   ],
+   [
+    0.7,
+    0.1
+   ]
+  ],
+  "width_hist_signal": [
+   [
+    0.25,
+    79.0
+   ],
+   [
+    0.5,
+    9.6
+   ],
+   [
+    0.3,
+    8.5
+   ],
+   [
+    0.43,
+    1.0
+   ],
+   [
+    0.6,
+    0.6
+   ],
+   [
+    0.2,
+    0.6
+   ],
+   [
+    0.32,
+    0.3
+   ],
+   [
+    0.63,
+    0.2
+   ],
+   [
+    0.64,
+    0.1
+   ]
+  ],
+  "width_hist_power": [
+   [
+    0.8,
+    31.0
+   ],
+   [
+    0.25,
+    24.1
+   ],
+   [
+    0.6,
+    12.8
+   ],
+   [
+    2.0,
+    12.7
+   ],
+   [
+    1.0,
+    10.0
+   ],
+   [
+    0.5,
+    8.3
+   ],
+   [
+    0.2,
+    0.4
+   ],
+   [
+    0.62,
+    0.4
+   ],
+   [
+    0.7,
+    0.3
+   ],
+   [
+    1.3,
+    0.0
+   ]
+  ],
+  "total_track_mm": 1162.3,
+  "angle_%_lenweighted": {
+   "0": 42.8,
+   "135": 19.5,
+   "45": 17.0,
+   "90": 20.7
+  },
+  "angle_by_layer": {
+   "F.Cu": {
+    "0": 42.3,
+    "135": 12.7,
+    "45": 17.0,
+    "90": 28.0
+   },
+   "B.Cu": {
+    "0": 43.1,
+    "135": 22.8,
+    "45": 17.0,
+    "90": 17.1
+   }
+  },
+  "turns_%": {
+   "45": 90.4,
+   "straight": 8.2,
+   "90": 0.9,
+   "135": 0.2,
+   "other": 0.2
+  },
+  "chamfer_diag_len_mm": {
+   "n": 161,
+   "p10": 0.424,
+   "median": 1.485,
+   "p90": 3.677
+  },
+  "parallel_diffnet_gap_hist": [
+   [
+    0.174,
+    11.4
+   ],
+   [
+    0.15,
+    11.4
+   ],
+   [
+    0.55,
+    7.4
+   ],
+   [
+    0.25,
+    6.8
+   ],
+   [
+    0.599,
+    6.2
+   ],
+   [
+    0.75,
+    4.9
+   ],
+   [
+    0.95,
+    4.9
+   ],
+   [
+    0.45,
+    3.4
+   ],
+   [
+    0.2,
+    3.1
+   ],
+   [
+    0.386,
+    2.5
+   ]
+  ],
+  "parallel_diffnet_pitch_hist": [
+   [
+    0.424,
+    11.4
+   ],
+   [
+    0.4,
+    11.4
+   ],
+   [
+    0.5,
+    9.2
+   ],
+   [
+    1.0,
+    7.7
+   ],
+   [
+    0.8,
+    7.4
+   ],
+   [
+    0.849,
+    6.2
+   ],
+   [
+    1.2,
+    5.2
+   ],
+   [
+    0.7,
+    4.3
+   ],
+   [
+    0.495,
+    3.1
+   ],
+   [
+    1.1,
+    3.1
+   ]
+  ],
+  "parallel_gap_stats": {
+   "n": 325,
+   "min": 0.15,
+   "p10": 0.15,
+   "median": 0.4
+  },
+  "track_to_pad_gap": {
+   "n": 485,
+   "min": 0.107,
+   "p5": 0.177,
+   "p25": 0.25,
+   "hist": [
+    [
+     0.25,
+     11.1
+    ],
+    [
+     0.2,
+     8.5
+    ],
+    [
+     0.47,
+     7.8
+    ],
+    [
+     0.5,
+     5.2
+    ],
+    [
+     0.56,
+     3.9
+    ],
+    [
+     0.38,
+     3.9
+    ],
+    [
+     0.43,
+     3.7
+    ],
+    [
+     0.57,
+     3.1
+    ]
+   ]
+  },
+  "via_size_drill_hist": [
+   [
+    "0.6/0.3",
+    100.0
+   ]
+  ],
+  "gnd_via_nn_mm": {
+   "n": 370,
+   "p10": 0.71,
+   "median": 1.5
+  },
+  "diffnet_via_pitch": {
+   "min": 0.806,
+   "p10": 0.86,
+   "median": 1.17,
+   "hist": [
+    [
+     1.28,
+     7.3
+    ],
+    [
+     0.9,
+     7.3
+    ],
+    [
+     1.25,
+     7.3
+    ],
+    [
+     0.85,
+     4.9
+    ],
+    [
+     1.17,
+     4.9
+    ],
+    [
+     1.32,
+     4.9
+    ]
+   ]
+  },
+  "via_in_smd_pad": 29,
+  "via_to_samenet_pad_edge_mm": {
+   "p10": 0.474,
+   "median": 1.561,
+   "p90": 2.953
+  },
+  "fp_rotation": {
+   "orth": 94,
+   "45": 5
+  },
+  "fp_layer": {
+   "F.Cu": 81,
+   "B.Cu": 18
+  },
+  "fp_grid_%": {
+   "0.01": 71.7,
+   "0.025": 71.7,
+   "0.05": 63.6,
+   "0.1": 31.3,
+   "0.127": 0.0,
+   "0.25": 22.2,
+   "0.5": 4.0,
+   "1.0": 0.0
+  },
+  "seg_endpoint_grid_%": {
+   "0.005": 87.1,
+   "0.01": 70.7,
+   "0.025": 71.2,
+   "0.05": 62.7,
+   "0.1": 51.9,
+   "0.25": 3.1
+  },
+  "seg_ends_on_pad_center": 144,
+  "zones": {
+   "n": 20,
+   "keepouts": 16,
+   "by_layer": {
+    "F.Cu": 15,
+    "F.Cu+B.Cu": 1,
+    "B.Cu": 4
+   },
+   "connect": {
+    "yes": 20
+   },
+   "clearance": {
+    "0.15": 14,
+    "0.0": 3,
+    "0.25": 2,
+    "0.11": 1
+   },
+   "min_thickness": {
+    "0.25": 18,
+    "0.15": 2
+   },
+   "thermal_gap/bridge": {
+    "0.5/0.5": 20
+   },
+   "nets_top": [
+    [
+     "VBUS",
+     5
+    ],
+    [
+     "+3.3V",
+     4
+    ],
+    [
+     "Net-(AE1-A)",
+     2
+    ],
+    [
+     "/BOOST_SHDN",
+     1
+    ],
+    [
+     "Net-(J4-In)",
+     1
+    ],
+    [
+     "Net-(U1-RX_LPAWUR)",
+     1
+    ],
+    [
+     "Net-(C6-Pad2)",
+     1
+    ],
+    [
+     "Net-(D5-K)",
+     1
+    ]
+   ],
+   "small_shape_zones(<25mm2)": 15,
+   "priorities": {
+    "4": 2,
+    "8": 1,
+    "5": 4,
+    "14": 1,
+    "1": 1,
+    "11": 1,
+    "13": 1,
+    "6": 1,
+    "3": 1,
+    "9": 1,
+    "2": 1,
+    "0": 1,
+    "10": 1,
+    "12": 1,
+    "7": 1,
+    "15": 1
+   },
+   "hatch": 0,
+   "outline_edge_angle_%": {
+    "0": 52.2,
+    "90": 21.1,
+    "other": 23.5,
+    "45": 0.8,
+    "135": 2.4
+   }
+  },
+  "silk_ref_visible/hidden": [
+   59,
+   36
+  ],
+  "silk_ref_size_thick": [
+   [
+    [
+     1.0,
+     0.15
+    ],
+    59
+   ]
+  ],
+  "silk_gr_text": [
+   [
+    [
+     1.0,
+     0.15
+    ],
+    10
+   ],
+   [
+    [
+     1.8,
+     0.25
+    ],
+    3
+   ],
+   [
+    [
+     1.5,
+     0.25
+    ],
+    2
+   ],
+   [
+    [
+     1.5,
+     0.3
+    ],
+    1
+   ]
+  ],
+  "pro_rules": {
+   "min_clearance": 0.15,
+   "min_connection": 0.15,
+   "min_copper_edge_clearance": 0.5,
+   "min_groove_width": 0.0,
+   "min_hole_clearance": 0.25,
+   "min_hole_to_hole": 0.25,
+   "min_microvia_diameter": 0.2,
+   "min_microvia_drill": 0.1,
+   "min_resolved_spokes": 2,
+   "min_silk_clearance": 0.0,
+   "min_text_height": 0.8,
+   "min_text_thickness": 0.08,
+   "min_through_hole_diameter": 0.3,
+   "min_track_width": 0.15,
+   "min_via_annular_width": 0.1,
+   "min_via_diameter": 0.5,
+   "use_height_for_length_calcs": true
+  },
+  "pro_track_widths": [
+   0.0
+  ],
+  "pro_vias": [
+   {
+    "diameter": 0.0,
+    "drill": 0.0
+   }
+  ],
+  "pro_classes": [
+   {
+    "name": "Default",
+    "clearance": 0.11,
+    "track_width": 0.2,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "diff_pair_width": 0.2,
+    "diff_pair_gap": 0.25
+   }
+  ],
+  "pro_patterns": [
+   {
+    "netclass": "IPD",
+    "pattern": "NetC5_1"
+   },
+   {
+    "netclass": "IPD",
+    "pattern": "NetC7_2"
+   },
+   {
+    "netclass": "NC_RF-50R",
+    "pattern": "NetL4_1"
+   },
+   {
+    "netclass": "NC_RF-50R",
+    "pattern": "NetC3_1"
+   },
+   {
+    "netclass": "NC_RF-50R",
+    "pattern": "NetC1_2"
+   },
+   {
+    "netclass": "NC_RF-50R",
+    "pattern": "NetC2_2"
+   }
+  ],
+  "pro_teardrops": [
+   {
+    "td_onpthpad": true,
+    "td_onroundshapesonly": false,
+    "td_onsmdpad": true,
+    "td_ontrackend": false,
+    "td_onvia": true
+   }
+  ],
+  "netclasses_pcb": [],
+  "stackup": [
+   {
+    "name": "F.SilkS",
+    "type": "Top Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Paste",
+    "type": "Top Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Mask",
+    "type": "Top Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 1",
+    "type": "core",
+    "thickness": 0.91,
+    "material": "FR4",
+    "epsilon_r": "4.5"
+   },
+   {
+    "name": "B.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Mask",
+    "type": "Bottom Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Paste",
+    "type": "Bottom Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.SilkS",
+    "type": "Bottom Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   }
+  ],
+  "teardrop_zones": 0,
+  "via_teardrops": 0
+ },
+ "TET_power_bodge_2025": {
+  "board": "TET_power_bodge",
+  "kicad_version": "20241229",
+  "cu_layers": 2,
+  "thickness": 0.4,
+  "bbox_mm": [
+   8.2,
+   9.65
+  ],
+  "n_fp": 4,
+  "n_pads": 32,
+  "n_seg": 20,
+  "n_arc": 0,
+  "n_via": 4,
+  "pads_per_cm2": 40.4,
+  "width_hist_lenweighted_%": [
+   [
+    0.5,
+    84.5
+   ],
+   [
+    1.0,
+    14.4
+   ],
+   [
+    0.2,
+    1.1
+   ]
+  ],
+  "width_hist_signal": [],
+  "width_hist_power": [
+   [
+    0.5,
+    84.5
+   ],
+   [
+    1.0,
+    14.4
+   ],
+   [
+    0.2,
+    1.1
+   ]
+  ],
+  "total_track_mm": 24.7,
+  "angle_%_lenweighted": {
+   "45": 8.4,
+   "90": 71.7,
+   "135": 16.3,
+   "0": 3.6
+  },
+  "angle_by_layer": {
+   "F.Cu": {
+    "45": 8.4,
+    "90": 71.7,
+    "135": 16.3,
+    "0": 3.6
+   }
+  },
+  "turns_%": {
+   "45": 87.5,
+   "straight": 12.5
+  },
+  "chamfer_diag_len_mm": {
+   "n": 3,
+   "p10": 0.792,
+   "median": 0.849,
+   "p90": 3.168
+  },
+  "parallel_diffnet_gap_hist": [],
+  "parallel_diffnet_pitch_hist": [],
+  "track_to_pad_gap": {
+   "n": 7,
+   "min": 0.3,
+   "p5": 0.3,
+   "p25": 0.324,
+   "hist": [
+    [
+     0.53,
+     28.6
+    ],
+    [
+     0.3,
+     28.6
+    ],
+    [
+     0.51,
+     14.3
+    ],
+    [
+     0.44,
+     14.3
+    ],
+    [
+     0.35,
+     14.3
+    ]
+   ]
+  },
+  "via_size_drill_hist": [
+   [
+    "1.2/0.7",
+    75.0
+   ],
+   [
+    "0.6/0.3",
+    25.0
+   ]
+  ],
+  "diffnet_via_pitch": {
+   "min": 1.5,
+   "p10": 1.5,
+   "median": 1.5,
+   "hist": [
+    [
+     1.5,
+     100.0
+    ]
+   ]
+  },
+  "via_in_smd_pad": 3,
+  "via_to_samenet_pad_edge_mm": {
+   "p10": 0.675,
+   "median": 0.675,
+   "p90": 0.675
+  },
+  "fp_rotation": {
+   "orth": 4
+  },
+  "fp_layer": {
+   "F.Cu": 3,
+   "B.Cu": 1
+  },
+  "fp_grid_%": {
+   "0.01": 100.0,
+   "0.025": 100.0,
+   "0.05": 100.0,
+   "0.1": 25.0,
+   "0.127": 0.0,
+   "0.25": 25.0,
+   "0.5": 25.0,
+   "1.0": 25.0
+  },
+  "seg_endpoint_grid_%": {
+   "0.005": 80.0,
+   "0.01": 55.0,
+   "0.025": 70.0,
+   "0.05": 55.0,
+   "0.1": 17.5,
+   "0.25": 15.0
+  },
+  "seg_ends_on_pad_center": 9,
+  "zones": {
+   "n": 3,
+   "keepouts": 0,
+   "by_layer": {
+    "F.Cu": 3
+   },
+   "connect": {
+    "yes": 3
+   },
+   "clearance": {
+    "0.25": 3
+   },
+   "min_thickness": {
+    "0.25": 3
+   },
+   "thermal_gap/bridge": {
+    "0.5/0.5": 3
+   },
+   "nets_top": [
+    [
+     "Gnd",
+     1
+    ],
+    [
+     "Vout",
+     1
+    ],
+    [
+     "Vin",
+     1
+    ]
+   ],
+   "small_shape_zones(<25mm2)": 2,
+   "priorities": {
+    "0": 3
+   },
+   "hatch": 0,
+   "outline_edge_angle_%": {
+    "0": 31.3,
+    "90": 48.1,
+    "other": 15.0,
+    "135": 5.6
+   }
+  },
+  "silk_ref_visible/hidden": [
+   1,
+   3
+  ],
+  "silk_ref_size_thick": [
+   [
+    [
+     1.0,
+     0.15
+    ],
+    1
+   ]
+  ],
+  "silk_gr_text": [],
+  "pro_rules": {
+   "min_clearance": 0.0,
+   "min_connection": 0.0,
+   "min_copper_edge_clearance": 0.25,
+   "min_groove_width": 0.0,
+   "min_hole_clearance": 0.25,
+   "min_hole_to_hole": 0.25,
+   "min_microvia_diameter": 0.2,
+   "min_microvia_drill": 0.1,
+   "min_resolved_spokes": 2,
+   "min_silk_clearance": 0.0,
+   "min_text_height": 0.8,
+   "min_text_thickness": 0.08,
+   "min_through_hole_diameter": 0.3,
+   "min_track_width": 0.0,
+   "min_via_annular_width": 0.1,
+   "min_via_diameter": 0.5,
+   "use_height_for_length_calcs": true
+  },
+  "pro_track_widths": [],
+  "pro_vias": [],
+  "pro_classes": [
+   {
+    "name": "Default",
+    "clearance": 0.2,
+    "track_width": 0.2,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "diff_pair_width": 0.2,
+    "diff_pair_gap": 0.25
+   }
+  ],
+  "pro_patterns": [],
+  "pro_teardrops": [
+   {
+    "td_onpthpad": true,
+    "td_onroundshapesonly": false,
+    "td_onsmdpad": true,
+    "td_ontrackend": false,
+    "td_onvia": true
+   }
+  ],
+  "netclasses_pcb": [],
+  "stackup": [
+   {
+    "name": "F.SilkS",
+    "type": "Top Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Paste",
+    "type": "Top Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Mask",
+    "type": "Top Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 1",
+    "type": "core",
+    "thickness": 0.31,
+    "material": "FR4",
+    "epsilon_r": "4.5"
+   },
+   {
+    "name": "B.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Mask",
+    "type": "Bottom Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Paste",
+    "type": "Bottom Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.SilkS",
+    "type": "Bottom Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   }
+  ],
+  "teardrop_zones": 0,
+  "via_teardrops": 0
+ },
+ "BAS_Basilisk_2023": {
+  "board": "BAS_Basilisk",
+  "kicad_version": "20221018",
+  "cu_layers": 2,
+  "thickness": 1.6,
+  "bbox_mm": [
+   77.0,
+   95.0
+  ],
+  "n_fp": 73,
+  "n_pads": 331,
+  "n_seg": 623,
+  "n_arc": 0,
+  "n_via": 91,
+  "pads_per_cm2": 4.5,
+  "width_hist_lenweighted_%": [
+   [
+    0.4,
+    96.0
+   ],
+   [
+    1.0,
+    3.3
+   ],
+   [
+    0.25,
+    0.7
+   ]
+  ],
+  "width_hist_signal": [
+   [
+    0.4,
+    97.1
+   ],
+   [
+    1.0,
+    2.5
+   ],
+   [
+    0.25,
+    0.4
+   ]
+  ],
+  "width_hist_power": [
+   [
+    0.4,
+    85.8
+   ],
+   [
+    1.0,
+    10.5
+   ],
+   [
+    0.25,
+    3.6
+   ]
+  ],
+  "total_track_mm": 1895.0,
+  "angle_%_lenweighted": {
+   "90": 35.7,
+   "0": 32.1,
+   "45": 6.9,
+   "135": 25.4
+  },
+  "angle_by_layer": {
+   "F.Cu": {
+    "90": 35.0,
+    "0": 44.9,
+    "45": 9.0,
+    "135": 11.1
+   },
+   "B.Cu": {
+    "135": 36.7,
+    "45": 5.2,
+    "0": 21.9,
+    "90": 36.2
+   }
+  },
+  "turns_%": {
+   "45": 88.3,
+   "90": 1.6,
+   "other": 0.4,
+   "straight": 9.0,
+   "135": 0.7
+  },
+  "chamfer_diag_len_mm": {
+   "n": 135,
+   "p10": 0.424,
+   "median": 1.273,
+   "p90": 4.042
+  },
+  "parallel_diffnet_gap_hist": [
+   [
+    0.307,
+    22.2
+   ],
+   [
+    0.3,
+    22.2
+   ],
+   [
+    0.25,
+    14.9
+   ],
+   [
+    0.5,
+    6.7
+   ],
+   [
+    0.519,
+    4.6
+   ],
+   [
+    0.236,
+    3.1
+   ],
+   [
+    0.661,
+    3.1
+   ],
+   [
+    0.55,
+    2.6
+   ],
+   [
+    0.235,
+    2.6
+   ],
+   [
+    0.873,
+    1.5
+   ]
+  ],
+  "parallel_diffnet_pitch_hist": [
+   [
+    0.707,
+    22.2
+   ],
+   [
+    0.7,
+    22.2
+   ],
+   [
+    0.65,
+    14.9
+   ],
+   [
+    0.9,
+    6.7
+   ],
+   [
+    0.919,
+    4.6
+   ],
+   [
+    0.636,
+    3.1
+   ],
+   [
+    1.061,
+    3.1
+   ],
+   [
+    0.95,
+    2.6
+   ],
+   [
+    0.635,
+    2.6
+   ],
+   [
+    1.273,
+    1.5
+   ]
+  ],
+  "parallel_gap_stats": {
+   "n": 194,
+   "min": 0.2,
+   "p10": 0.25,
+   "median": 0.307
+  },
+  "track_to_pad_gap": {
+   "n": 336,
+   "min": 0.086,
+   "p5": 0.2,
+   "p25": 0.25,
+   "hist": [
+    [
+     0.25,
+     23.5
+    ],
+    [
+     0.23,
+     11.9
+    ],
+    [
+     0.3,
+     7.7
+    ],
+    [
+     0.27,
+     4.2
+    ],
+    [
+     0.21,
+     3.6
+    ],
+    [
+     0.2,
+     3.0
+    ],
+    [
+     0.42,
+     2.7
+    ],
+    [
+     0.28,
+     2.7
+    ]
+   ]
+  },
+  "via_size_drill_hist": [
+   [
+    "0.8/0.4",
+    100.0
+   ]
+  ],
+  "diffnet_via_pitch": {
+   "min": 1.055,
+   "p10": 1.077,
+   "median": 1.082,
+   "hist": [
+    [
+     1.08,
+     41.2
+    ],
+    [
+     1.2,
+     17.6
+    ],
+    [
+     1.3,
+     11.8
+    ],
+    [
+     1.05,
+     5.9
+    ],
+    [
+     1.21,
+     5.9
+    ],
+    [
+     1.16,
+     5.9
+    ]
+   ]
+  },
+  "via_in_smd_pad": 0,
+  "via_to_samenet_pad_edge_mm": {
+   "p10": 0.8,
+   "median": 1.286,
+   "p90": 2.537
+  },
+  "fp_rotation": {
+   "orth": 72,
+   "45": 1
+  },
+  "fp_layer": {
+   "F.Cu": 73
+  },
+  "fp_grid_%": {
+   "0.01": 80.8,
+   "0.025": 78.1,
+   "0.05": 72.6,
+   "0.1": 63.0,
+   "0.127": 0.0,
+   "0.25": 9.6,
+   "0.5": 9.6,
+   "1.0": 2.7
+  },
+  "seg_endpoint_grid_%": {
+   "0.005": 83.1,
+   "0.01": 68.5,
+   "0.025": 68.1,
+   "0.05": 58.7,
+   "0.1": 52.4,
+   "0.25": 1.4
+  },
+  "seg_ends_on_pad_center": 174,
+  "zones": {
+   "n": 12,
+   "keepouts": 2,
+   "by_layer": {
+    "F.Cu": 9,
+    "B.Cu": 3
+   },
+   "connect": {
+    "yes": 12
+   },
+   "clearance": {
+    "0.0": 10,
+    "0.2": 2
+   },
+   "min_thickness": {
+    "0.25": 10,
+    "0.2": 2
+   },
+   "thermal_gap/bridge": {
+    "0.5/0.5": 10,
+    "0.508/0.508": 2
+   },
+   "nets_top": [
+    [
+     "VBUS",
+     3
+    ],
+    [
+     "Net-(D3-K)",
+     3
+    ],
+    [
+     "+3.3V",
+     3
+    ],
+    [
+     "+12V",
+     1
+    ],
+    [
+     "GND",
+     1
+    ],
+    [
+     "+5V",
+     1
+    ]
+   ],
+   "small_shape_zones(<25mm2)": 2,
+   "priorities": {
+    "7": 1,
+    "1": 4,
+    "5": 1,
+    "6": 1,
+    "0": 2,
+    "4": 1,
+    "2": 1,
+    "3": 1
+   },
+   "hatch": 0,
+   "outline_edge_angle_%": {
+    "other": 34.1,
+    "90": 41.4,
+    "0": 24.4,
+    "135": 0.1
+   }
+  },
+  "silk_ref_visible/hidden": [
+   55,
+   18
+  ],
+  "silk_ref_size_thick": [
+   [
+    [
+     1.0,
+     0.15
+    ],
+    55
+   ]
+  ],
+  "silk_gr_text": [
+   [
+    [
+     1.5,
+     0.25
+    ],
+    4
+   ],
+   [
+    [
+     2.0,
+     0.3
+    ],
+    2
+   ]
+  ],
+  "pro_rules": {
+   "min_clearance": 0.0,
+   "min_connection": 0.0,
+   "min_copper_edge_clearance": 0.0,
+   "min_hole_clearance": 0.25,
+   "min_hole_to_hole": 0.25,
+   "min_microvia_diameter": 0.19999999999999998,
+   "min_microvia_drill": 0.09999999999999999,
+   "min_resolved_spokes": 2,
+   "min_silk_clearance": 0.0,
+   "min_text_height": 0.7999999999999999,
+   "min_text_thickness": 0.08,
+   "min_through_hole_diameter": 0.3,
+   "min_track_width": 0.19999999999999998,
+   "min_via_annular_width": 0.049999999999999996,
+   "min_via_diameter": 0.19999999999999998,
+   "use_height_for_length_calcs": true
+  },
+  "pro_track_widths": [
+   0.0
+  ],
+  "pro_vias": [
+   {
+    "diameter": 0.0,
+    "drill": 0.0
+   }
+  ],
+  "pro_classes": [
+   {
+    "name": "Default",
+    "clearance": 0.2,
+    "track_width": 0.4,
+    "via_diameter": 0.8,
+    "via_drill": 0.4,
+    "diff_pair_width": 0.2,
+    "diff_pair_gap": 0.25
+   }
+  ],
+  "pro_patterns": [],
+  "pro_teardrops": [
+   {
+    "td_allow_use_two_tracks": true,
+    "td_curve_segcount": 5,
+    "td_on_pad_in_zone": false,
+    "td_onpadsmd": true,
+    "td_onroundshapesonly": false,
+    "td_ontrackend": false,
+    "td_onviapad": true
+   }
+  ],
+  "netclasses_pcb": [],
+  "stackup": [
+   {
+    "name": "F.SilkS",
+    "type": "Top Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Paste",
+    "type": "Top Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Mask",
+    "type": "Top Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 1",
+    "type": "core",
+    "thickness": 1.51,
+    "material": "FR4",
+    "epsilon_r": "4.5"
+   },
+   {
+    "name": "B.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Mask",
+    "type": "Bottom Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Paste",
+    "type": "Bottom Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.SilkS",
+    "type": "Bottom Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   }
+  ],
+  "teardrop_zones": 0,
+  "via_teardrops": 0
+ },
+ "BB_Controller_v2_2021": {
+  "board": "BB_Controller_v2",
+  "kicad_version": "20210228",
+  "cu_layers": 4,
+  "thickness": 1.6,
+  "bbox_mm": [
+   50.0,
+   48.65
+  ],
+  "n_fp": 164,
+  "n_pads": 508,
+  "n_seg": 1232,
+  "n_arc": 1,
+  "n_via": 191,
+  "pads_per_cm2": 20.9,
+  "width_hist_lenweighted_%": [
+   [
+    0.25,
+    87.4
+   ],
+   [
+    0.6,
+    4.4
+   ],
+   [
+    1.0,
+    3.3
+   ],
+   [
+    0.5,
+    2.6
+   ],
+   [
+    0.2,
+    0.6
+   ],
+   [
+    2.0,
+    0.5
+   ],
+   [
+    1.5,
+    0.4
+   ],
+   [
+    1.45,
+    0.2
+   ],
+   [
+    0.4,
+    0.2
+   ],
+   [
+    0.45,
+    0.2
+   ],
+   [
+    0.76,
+    0.1
+   ],
+   [
+    0.8,
+    0.1
+   ],
+   [
+    0.68,
+    0.1
+   ]
+  ],
+  "width_hist_signal": [
+   [
+    0.25,
+    95.1
+   ],
+   [
+    1.0,
+    4.0
+   ],
+   [
+    0.6,
+    0.5
+   ],
+   [
+    0.2,
+    0.3
+   ],
+   [
+    0.45,
+    0.1
+   ]
+  ],
+  "width_hist_power": [
+   [
+    0.25,
+    66.0
+   ],
+   [
+    0.6,
+    15.3
+   ],
+   [
+    0.5,
+    9.8
+   ],
+   [
+    2.0,
+    2.1
+   ],
+   [
+    1.5,
+    1.7
+   ],
+   [
+    0.2,
+    1.4
+   ],
+   [
+    1.0,
+    1.1
+   ],
+   [
+    1.45,
+    0.7
+   ],
+   [
+    0.4,
+    0.6
+   ],
+   [
+    0.76,
+    0.4
+   ],
+   [
+    0.8,
+    0.4
+   ],
+   [
+    0.45,
+    0.3
+   ],
+   [
+    0.68,
+    0.2
+   ]
+  ],
+  "total_track_mm": 1846.8,
+  "angle_%_lenweighted": {
+   "0": 34.2,
+   "45": 20.1,
+   "90": 23.2,
+   "135": 22.5
+  },
+  "angle_by_layer": {
+   "F.Cu": {
+    "0": 29.0,
+    "45": 20.1,
+    "90": 37.0,
+    "135": 14.0
+   },
+   "B.Cu": {
+    "90": 18.4,
+    "0": 43.2,
+    "135": 24.3,
+    "45": 14.1
+   },
+   "In2.Cu": {
+    "45": 31.7,
+    "90": 26.5,
+    "135": 19.7,
+    "0": 22.0
+   },
+   "In1.Cu": {
+    "45": 18.2,
+    "135": 28.8,
+    "0": 39.2,
+    "90": 13.8
+   }
+  },
+  "turns_%": {
+   "45": 91.0,
+   "straight": 6.4,
+   "90": 1.3,
+   "135": 0.4,
+   "other": 0.9
+  },
+  "chamfer_diag_len_mm": {
+   "n": 248,
+   "p10": 0.318,
+   "median": 0.99,
+   "p90": 3.062
+  },
+  "parallel_diffnet_gap_hist": [
+   [
+    0.25,
+    24.4
+   ],
+   [
+    0.245,
+    21.5
+   ],
+   [
+    0.75,
+    14.6
+   ],
+   [
+    0.74,
+    10.3
+   ],
+   [
+    0.599,
+    2.2
+   ],
+   [
+    0.45,
+    2.0
+   ],
+   [
+    0.7,
+    1.8
+   ],
+   [
+    0.2,
+    1.1
+   ],
+   [
+    0.325,
+    1.1
+   ],
+   [
+    0.65,
+    1.1
+   ]
+  ],
+  "parallel_diffnet_pitch_hist": [
+   [
+    0.5,
+    24.7
+   ],
+   [
+    0.495,
+    21.3
+   ],
+   [
+    1.0,
+    14.6
+   ],
+   [
+    0.99,
+    10.3
+   ],
+   [
+    0.95,
+    2.2
+   ],
+   [
+    0.849,
+    2.2
+   ],
+   [
+    0.7,
+    2.0
+   ],
+   [
+    0.65,
+    1.6
+   ],
+   [
+    1.061,
+    1.6
+   ],
+   [
+    1.1,
+    1.3
+   ]
+  ],
+  "parallel_gap_stats": {
+   "n": 446,
+   "min": 0.2,
+   "p10": 0.245,
+   "median": 0.3
+  },
+  "track_to_pad_gap": {
+   "n": 761,
+   "min": 0.138,
+   "p5": 0.205,
+   "p25": 0.261,
+   "hist": [
+    [
+     0.25,
+     13.5
+    ],
+    [
+     0.56,
+     12.4
+    ],
+    [
+     0.53,
+     5.8
+    ],
+    [
+     0.28,
+     4.5
+    ],
+    [
+     0.3,
+     3.7
+    ],
+    [
+     0.35,
+     3.3
+    ],
+    [
+     0.57,
+     3.2
+    ],
+    [
+     0.58,
+     2.9
+    ]
+   ]
+  },
+  "via_size_drill_hist": [
+   [
+    "0.6/0.3",
+    100.0
+   ]
+  ],
+  "gnd_via_nn_mm": {
+   "n": 78,
+   "p10": 1.03,
+   "median": 1.92
+  },
+  "diffnet_via_pitch": {
+   "min": 0.846,
+   "p10": 0.849,
+   "median": 1.17,
+   "hist": [
+    [
+     0.85,
+     16.4
+    ],
+    [
+     1.0,
+     11.5
+    ],
+    [
+     1.4,
+     9.8
+    ],
+    [
+     1.2,
+     8.2
+    ],
+    [
+     1.44,
+     6.6
+    ],
+    [
+     1.04,
+     6.6
+    ]
+   ]
+  },
+  "via_in_smd_pad": 34,
+  "via_to_samenet_pad_edge_mm": {
+   "p10": 0.418,
+   "median": 0.825,
+   "p90": 2.363
+  },
+  "fp_rotation": {
+   "orth": 157,
+   "45": 7
+  },
+  "fp_layer": {
+   "F.Cu": 134,
+   "B.Cu": 30
+  },
+  "fp_grid_%": {
+   "0.01": 79.9,
+   "0.025": 78.7,
+   "0.05": 73.8,
+   "0.1": 53.0,
+   "0.127": 0.0,
+   "0.25": 12.8,
+   "0.5": 9.1,
+   "1.0": 3.7
+  },
+  "seg_endpoint_grid_%": {
+   "0.005": 87.1,
+   "0.01": 73.4,
+   "0.025": 76.5,
+   "0.05": 68.3,
+   "0.1": 54.3,
+   "0.25": 4.1
+  },
+  "seg_ends_on_pad_center": 209,
+  "zones": {
+   "n": 20,
+   "keepouts": 5,
+   "by_layer": {
+    "F.Cu": 15,
+    "In1.Cu": 1,
+    "In2.Cu": 1,
+    "B.Cu": 3
+   },
+   "connect": {
+    "yes": 20
+   },
+   "clearance": {
+    "0.2": 18,
+    "0.0": 2
+   },
+   "min_thickness": {
+    "0.15": 3,
+    "0.2": 2,
+    "0.254": 14,
+    "0.3": 1
+   },
+   "thermal_gap/bridge": {
+    "0.508/0.508": 20
+   },
+   "nets_top": [
+    [
+     "GND",
+     4
+    ],
+    [
+     "+5VL",
+     3
+    ],
+    [
+     "+6V",
+     3
+    ],
+    [
+     "+BATT",
+     2
+    ],
+    [
+     "Net-(C10-Pad2)",
+     1
+    ],
+    [
+     "Net-(C9-Pad2)",
+     1
+    ],
+    [
+     "Net-(C11-Pad2)",
+     1
+    ],
+    [
+     "Net-(C8-Pad2)",
+     1
+    ]
+   ],
+   "small_shape_zones(<25mm2)": 14,
+   "priorities": {
+    "0": 4,
+    "1": 13,
+    "2": 2,
+    "3": 1
+   },
+   "hatch": 0,
+   "outline_edge_angle_%": {
+    "0": 47.8,
+    "90": 42.2,
+    "other": 8.8,
+    "45": 0.7,
+    "135": 0.5
+   }
+  },
+  "silk_ref_visible/hidden": [
+   123,
+   28
+  ],
+  "silk_ref_size_thick": [
+   [
+    [
+     0.8,
+     0.15
+    ],
+    110
+   ],
+   [
+    [
+     1.27,
+     0.15
+    ],
+    13
+   ]
+  ],
+  "silk_gr_text": [
+   [
+    [
+     0.8,
+     0.15
+    ],
+    31
+   ],
+   [
+    [
+     0.8,
+     0.12
+    ],
+    1
+   ]
+  ],
+  "pro_rules": {
+   "min_clearance": 0.0,
+   "min_copper_edge_clearance": 0.19999999999999998,
+   "min_hole_clearance": 0.0,
+   "min_hole_to_hole": 0.25,
+   "min_microvia_diameter": 0.19999999999999998,
+   "min_microvia_drill": 0.09999999999999999,
+   "min_silk_clearance": 0.0,
+   "min_through_hole_diameter": 0.3,
+   "min_track_width": 0.19999999999999998,
+   "min_via_annular_width": 0.049999999999999996,
+   "min_via_diameter": 0.39999999999999997
+  },
+  "pro_track_widths": [
+   0.0
+  ],
+  "pro_vias": [
+   {
+    "diameter": 0.0,
+    "drill": 0.0
+   }
+  ],
+  "pro_classes": [
+   {
+    "name": "Default",
+    "clearance": 0.2,
+    "track_width": 0.25,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "diff_pair_width": 0.2,
+    "diff_pair_gap": 0.25
+   }
+  ],
+  "pro_patterns": [],
+  "pro_teardrops": null,
+  "netclasses_pcb": [],
+  "stackup": [
+   {
+    "name": "F.SilkS",
+    "type": "Top Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Paste",
+    "type": "Top Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Mask",
+    "type": "Top Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "F.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 1",
+    "type": "core",
+    "thickness": 0.48,
+    "material": "FR4",
+    "epsilon_r": "4.5"
+   },
+   {
+    "name": "In1.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 2",
+    "type": "prepreg",
+    "thickness": 0.48,
+    "material": "FR4",
+    "epsilon_r": "4.5"
+   },
+   {
+    "name": "In2.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "dielectric 3",
+    "type": "core",
+    "thickness": 0.48,
+    "material": "FR4",
+    "epsilon_r": "4.5"
+   },
+   {
+    "name": "B.Cu",
+    "type": "copper",
+    "thickness": 0.035,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Mask",
+    "type": "Bottom Solder Mask",
+    "thickness": 0.01,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.Paste",
+    "type": "Bottom Solder Paste",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   },
+   {
+    "name": "B.SilkS",
+    "type": "Bottom Silk Screen",
+    "thickness": null,
+    "material": null,
+    "epsilon_r": null
+   }
+  ],
+  "teardrop_zones": 0,
+  "via_teardrops": 0
+ },
+ "BB_Controller_v1_2021": {
+  "board": "BB_Controller_v1",
+  "kicad_version": "20171130",
+  "cu_layers": 4,
+  "thickness": 1.6,
+  "bbox_mm": [
+   50.0,
+   52.15
+  ],
+  "n_fp": 142,
+  "n_pads": 574,
+  "n_seg": 650,
+  "n_arc": 0,
+  "n_via": 164,
+  "pads_per_cm2": 22.0,
+  "width_hist_lenweighted_%": [
+   [
+    0.25,
+    83.3
+   ],
+   [
+    1.0,
+    6.1
+   ],
+   [
+    0.6,
+    3.2
+   ],
+   [
+    0.2,
+    2.0
+   ],
+   [
+    2.0,
+    1.1
+   ],
+   [
+    0.975,
+    0.9
+   ],
+   [
+    0.46,
+    0.9
+   ],
+   [
+    1.5,
+    0.9
+   ],
+   [
+    0.5,
+    0.5
+   ],
+   [
+    0.76,
+    0.5
+   ],
+   [
+    0.45,
+    0.3
+   ],
+   [
+    0.4,
+    0.2
+   ]
+  ],
+  "width_hist_signal": [
+   [
+    0.25,
+    89.5
+   ],
+   [
+    1.0,
+    7.9
+   ],
+   [
+    0.2,
+    1.2
+   ],
+   [
+    0.46,
+    1.2
+   ],
+   [
+    0.45,
+    0.2
+   ]
+  ],
+  "width_hist_power": [
+   [
+    0.25,
+    64.6
+   ],
+   [
+    0.6,
+    12.9
+   ],
+   [
+    0.2,
+    4.5
+   ],
+   [
+    2.0,
+    4.4
+   ],
+   [
+    0.975,
+    3.8
+   ],
+   [
+    1.5,
+    3.5
+   ],
+   [
+    0.5,
+    2.2
+   ],
+   [
+    0.76,
+    2.1
+   ],
+   [
+    0.4,
+    0.8
+   ],
+   [
+    1.0,
+    0.7
+   ],
+   [
+    0.45,
+    0.6
+   ]
+  ],
+  "total_track_mm": 922.0,
+  "angle_%_lenweighted": {
+   "0": 34.3,
+   "135": 25.6,
+   "90": 26.8,
+   "45": 13.4
+  },
+  "angle_by_layer": {
+   "F.Cu": {
+    "0": 32.9,
+    "135": 20.7,
+    "90": 34.2,
+    "45": 12.2
+   },
+   "B.Cu": {
+    "0": 28.3,
+    "90": 25.1,
+    "135": 27.6,
+    "45": 19.0
+   },
+   "In1.Cu": {
+    "90": 10.4,
+    "45": 8.2,
+    "135": 34.9,
+    "0": 46.5
+   }
+  },
+  "turns_%": {
+   "straight": 7.5,
+   "45": 88.1,
+   "90": 1.9,
+   "135": 0.7,
+   "other": 1.9
+  },
+  "chamfer_diag_len_mm": {
+   "n": 132,
+   "p10": 0.212,
+   "median": 0.863,
+   "p90": 3.932
+  },
+  "parallel_diffnet_gap_hist": [
+   [
+    0.25,
+    18.4
+   ],
+   [
+    0.75,
+    16.2
+   ],
+   [
+    0.245,
+    5.9
+   ],
+   [
+    0.599,
+    5.4
+   ],
+   [
+    0.2,
+    3.8
+   ],
+   [
+    0.74,
+    3.2
+   ],
+   [
+    0.316,
+    3.2
+   ],
+   [
+    0.4,
+    3.2
+   ],
+   [
+    0.35,
+    3.2
+   ],
+   [
+    0.65,
+    2.2
+   ]
+  ],
+  "parallel_diffnet_pitch_hist": [
+   [
+    0.5,
+    19.5
+   ],
+   [
+    1.0,
+    16.8
+   ],
+   [
+    0.849,
+    5.4
+   ],
+   [
+    0.65,
+    4.9
+   ],
+   [
+    0.495,
+    4.3
+   ],
+   [
+    0.75,
+    3.2
+   ],
+   [
+    0.99,
+    3.2
+   ],
+   [
+    0.566,
+    3.2
+   ],
+   [
+    0.6,
+    3.2
+   ],
+   [
+    0.8,
+    2.2
+   ]
+  ],
+  "parallel_gap_stats": {
+   "n": 185,
+   "min": 0.15,
+   "p10": 0.245,
+   "median": 0.45
+  },
+  "track_to_pad_gap": {
+   "n": 838,
+   "min": 0.126,
+   "p5": 0.2,
+   "p25": 0.256,
+   "hist": [
+    [
+     0.25,
+     12.9
+    ],
+    [
+     0.55,
+     11.0
+    ],
+    [
+     0.2,
+     4.3
+    ],
+    [
+     0.3,
+     3.8
+    ],
+    [
+     0.33,
+     3.8
+    ],
+    [
+     0.56,
+     3.8
+    ],
+    [
+     0.59,
+     3.5
+    ],
+    [
+     0.27,
+     2.9
+    ]
+   ]
+  },
+  "via_size_drill_hist": [
+   [
+    "0.6/0.3",
+    100.0
+   ]
+  ],
+  "gnd_via_nn_mm": {
+   "n": 79,
+   "p10": 0.8,
+   "median": 1.0
+  },
+  "diffnet_via_pitch": {
+   "min": 0.8,
+   "p10": 0.844,
+   "median": 1.0,
+   "hist": [
+    [
+     0.85,
+     25.7
+    ],
+    [
+     1.0,
+     22.9
+    ],
+    [
+     1.44,
+     11.4
+    ],
+    [
+     0.8,
+     8.6
+    ],
+    [
+     1.2,
+     8.6
+    ],
+    [
+     0.96,
+     2.9
+    ]
+   ]
+  },
+  "via_in_smd_pad": 47,
+  "via_to_samenet_pad_edge_mm": {
+   "p10": 0.44,
+   "median": 0.846,
+   "p90": 1.922
+  },
+  "fp_rotation": {
+   "orth": 137,
+   "45": 5
+  },
+  "fp_layer": {
+   "F.Cu": 142
+  },
+  "fp_grid_%": {
+   "0.01": 63.4,
+   "0.025": 69.0,
+   "0.05": 61.3,
+   "0.1": 43.0,
+   "0.127": 0.0,
+   "0.25": 2.8,
+   "0.5": 2.8,
+   "1.0": 0.0
+  },
+  "seg_endpoint_grid_%": {
+   "0.005": 80.4,
+   "0.01": 47.7,
+   "0.025": 60.3,
+   "0.05": 45.0,
+   "0.1": 23.6,
+   "0.25": 2.9
+  },
+  "seg_ends_on_pad_center": 267,
+  "zones": {
+   "n": 11,
+   "keepouts": 4,
+   "by_layer": {
+    "F.Cu": 9,
+    "B.Cu": 2
+   },
+   "connect": {
+    "yes": 11
+   },
+   "clearance": {
+    "0.2": 11
+   },
+   "min_thickness": {
+    "0.254": 10,
+    "0.2": 1
+   },
+   "thermal_gap/bridge": {
+    "0.508/0.508": 11
+   },
+   "nets_top": [
+    [
+     "+6V",
+     2
+    ],
+    [
+     "GND",
+     2
+    ],
+    [
+     "+BATT",
+     1
+    ],
+    [
+     "Net-(J13-Pad2)",
+     1
+    ],
+    [
+     "Net-(C28-Pad1)",
+     1
+    ],
+    [
+     "Net-(C7-Pad2)",
+     1
+    ],
+    [
+     "Net-(C10-Pad2)",
+     1
+    ],
+    [
+     "Net-(C8-Pad2)",
+     1
+    ]
+   ],
+   "small_shape_zones(<25mm2)": 7,
+   "priorities": {
+    "1": 6,
+    "0": 3,
+    "2": 2
+   },
+   "hatch": 0,
+   "outline_edge_angle_%": {
+    "90": 41.2,
+    "other": 10.0,
+    "0": 47.4,
+    "45": 1.0,
+    "135": 0.4
+   }
+  },
+  "silk_ref_visible/hidden": [
+   131,
+   11
+  ],
+  "silk_ref_size_thick": [
+   [
+    [
+     1.0,
+     0.15
+    ],
+    128
+   ],
+   [
+    [
+     1.0,
+     0.015
+    ],
+    2
+   ],
+   [
+    [
+     1.27,
+     0.254
+    ],
+    1
+   ]
+  ],
+  "silk_gr_text": [
+   [
+    [
+     0.8,
+     0.12
+    ],
+    3
+   ],
+   [
+    [
+     1.0,
+     0.2
+    ],
+    1
+   ]
+  ],
+  "pro_rules": {
+   "min_clearance": 0.0,
+   "min_copper_edge_clearance": 0.024999999999999998,
+   "min_hole_clearance": 0.0,
+   "min_hole_to_hole": 0.25,
+   "min_microvia_diameter": 0.19999999999999998,
+   "min_microvia_drill": 0.09999999999999999,
+   "min_silk_clearance": 0.0,
+   "min_through_hole_diameter": 0.3,
+   "min_track_width": 0.19999999999999998,
+   "min_via_annular_width": 0.049999999999999996,
+   "min_via_diameter": 0.39999999999999997
+  },
+  "pro_track_widths": [],
+  "pro_vias": [],
+  "pro_classes": [
+   {
+    "name": "Default",
+    "clearance": 0.2,
+    "track_width": 0.25,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "diff_pair_width": 0.2,
+    "diff_pair_gap": 0.25
+   }
+  ],
+  "pro_patterns": [],
+  "pro_teardrops": null,
+  "netclasses_pcb": [
+   {
+    "name": "Default",
+    "clearance": 0.2,
+    "trace_width": 0.25,
+    "via_dia": 0.6,
+    "via_drill": 0.3,
+    "uvia_dia": 0.3,
+    "uvia_drill": 0.1,
+    "diff_pair_width": null,
+    "diff_pair_gap": null,
+    "n_nets": 96
+   }
+  ],
+  "stackup": null,
+  "teardrop_zones": 0,
+  "via_teardrops": 0
+ },
+ "EXCLUDED_LJ_Mezzanine_preedit_nonhuman": {
+  "board": "LJ_MZ_preedit",
+  "kicad_version": "20260206",
+  "cu_layers": 2,
+  "thickness": 1.6,
+  "bbox_mm": [
+   160.7,
+   87.2
+  ],
+  "n_fp": 364,
+  "n_pads": 1716,
+  "n_seg": 344,
+  "n_arc": 0,
+  "n_via": 0,
+  "pads_per_cm2": 12.2,
+  "width_hist_lenweighted_%": [
+   [
+    0.25,
+    86.2
+   ],
+   [
+    0.2,
+    13.8
+   ]
+  ],
+  "width_hist_signal": [
+   [
+    0.25,
+    86.2
+   ],
+   [
+    0.2,
+    13.8
+   ]
+  ],
+  "width_hist_power": [],
+  "total_track_mm": 308.9,
+  "angle_%_lenweighted": {
+   "90": 43.9,
+   "other": 13.3,
+   "0": 42.8
+  },
+  "angle_by_layer": {
+   "F.Cu": {
+    "90": 43.9,
+    "other": 13.3,
+    "0": 42.8
+   },
+   "B.Cu": {
+    "other": 13.3,
+    "90": 43.9,
+    "0": 42.8
+   }
+  },
+  "turns_%": {
+   "other": 89.7,
+   "90": 6.9,
+   "straight": 3.4
+  },
+  "parallel_diffnet_gap_hist": [
+   [
+    0.4,
+    81.2
+   ],
+   [
+    0.82,
+    6.2
+   ],
+   [
+    0.2,
+    6.2
+   ],
+   [
+    0.45,
+    6.2
+   ]
+  ],
+  "parallel_diffnet_pitch_hist": [
+   [
+    0.65,
+    87.5
+   ],
+   [
+    1.02,
+    6.2
+   ],
+   [
+    0.4,
+    6.2
+   ]
+  ],
+  "parallel_gap_stats": {
+   "n": 64,
+   "min": 0.2,
+   "p10": 0.4,
+   "median": 0.4
+  },
+  "track_to_pad_gap": {
+   "n": 1094,
+   "min": 0.35,
+   "p5": 0.35,
+   "p25": 0.441,
+   "hist": [
+    [
+     0.57,
+     19.4
+    ],
+    [
+     0.44,
+     19.0
+    ],
+    [
+     0.35,
+     19.0
+    ],
+    [
+     0.51,
+     19.0
+    ],
+    [
+     0.53,
+     9.5
+    ],
+    [
+     0.54,
+     9.5
+    ],
+    [
+     0.38,
+     1.8
+    ],
+    [
+     0.6,
+     0.7
+    ]
+   ]
+  },
+  "via_size_drill_hist": [],
+  "fp_rotation": {
+   "orth": 364
+  },
+  "fp_layer": {
+   "F.Cu": 199,
+   "B.Cu": 165
+  },
+  "fp_grid_%": {
+   "0.01": 86.3,
+   "0.025": 73.6,
+   "0.05": 73.6,
+   "0.1": 36.0,
+   "0.127": 0.0,
+   "0.25": 19.2,
+   "0.5": 17.9,
+   "1.0": 10.2
+  },
+  "seg_endpoint_grid_%": {
+   "0.005": 81.4,
+   "0.01": 27.9,
+   "0.025": 40.1,
+   "0.05": 0.0,
+   "0.1": 0.0,
+   "0.25": 0.0
+  },
+  "seg_ends_on_pad_center": 448,
+  "zones": {
+   "n": 0,
+   "keepouts": 0,
+   "by_layer": {},
+   "connect": {},
+   "clearance": {},
+   "min_thickness": {},
+   "thermal_gap/bridge": {},
+   "nets_top": [],
+   "small_shape_zones(<25mm2)": 0,
+   "priorities": {},
+   "hatch": 0,
+   "outline_edge_angle_%": {}
+  },
+  "silk_ref_visible/hidden": [
+   252,
+   112
+  ],
+  "silk_ref_size_thick": [
+   [
+    [
+     1.0,
+     0.15
+    ],
+    251
+   ],
+   [
+    [
+     0.8,
+     0.15
+    ],
+    1
+   ]
+  ],
+  "silk_gr_text": [],
+  "netclasses_pcb": [],
+  "stackup": null,
+  "teardrop_zones": 0,
+  "via_teardrops": 0
+ }
+}

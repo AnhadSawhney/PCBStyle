@@ -1,0 +1,84 @@
+(version 1)
+# anhad-pcb-style overlay — append AFTER the fab-capability rules (last matching rule wins).
+# Edit the three VARIANT values below by board class (see references/drc_overlay.md):
+#   STD_2L  : signal 0.25, via 0.6/0.3, edge 0.5
+#   DENSE   : signal 0.15, via 0.4/0.15, edge 0.3   (swap the commented lines)
+#   MULTI   : signal 0.25-0.30, via 0.6/0.3, edge 0.5
+# Netclasses expected (templates/netclasses.json): Default, Fine, Power, PowerHV, LED, RF50.
+
+# ---------------- global floors ----------------
+(rule "AS: copper clearance floor"
+	(constraint clearance (min 0.15mm)))
+
+(rule "AS: track width floor + router default"
+	(condition "A.Type == 'Track'")
+	(constraint track_width (min 0.15mm) (opt 0.25mm)))
+#	(constraint track_width (min 0.15mm) (opt 0.15mm)))   # DENSE variant
+
+(rule "AS: board edge"
+	(constraint edge_clearance (min 0.5mm)))
+#	(constraint edge_clearance (min 0.3mm)))   # DENSE variant
+
+# ---------------- vias ----------------
+(rule "AS: one signal via size"
+	(condition "A.Type == 'Via' && A.NetClass != 'Power' && A.NetClass != 'PowerHV'")
+	(constraint via_diameter (min 0.6mm) (opt 0.6mm) (max 0.6mm))
+	(constraint hole_size (min 0.3mm) (opt 0.3mm) (max 0.3mm)))
+# DENSE variant: replace 0.6/0.3 with 0.4/0.15 above and use:
+# (rule "AS: dense via annular" (condition "A.Type == 'Via'") (constraint annular_width (min 0.125mm)))
+
+(rule "AS: via-to-via different net (0.8 c-c min for 0.6/0.3)"
+	(condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net")
+	(constraint hole_to_hole (min 0.5mm)))
+
+(rule "AS: minimal vias per signal (style, not fab)"
+	(condition "A.NetClass == 'Default' || A.NetClass == 'Fine'")
+	(severity warning)
+	(constraint via_count (max 2)))
+
+# ---------------- zones ----------------
+(rule "AS: solid pad connection to pours (SMD); THT keeps thermals"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD'")
+	(constraint zone_connection solid))
+# Validate this file once per KiCad version: kicad-cli pcb drc --schematic-parity <board>.kicad_pcb
+# (syntax written for KiCad 8-10 custom-rules grammar).
+
+(rule "AS: zone clearance"
+	(condition "A.Type == 'Zone' && A.NetClass != 'PowerHV'")
+	(constraint clearance (min 0.15mm)))
+
+# ---------------- classes ----------------
+(rule "AS: fine-pitch class"
+	(condition "A.NetClass == 'Fine'")
+	(constraint track_width (min 0.15mm) (opt 0.2mm))
+	(constraint clearance (min 0.15mm)))
+
+(rule "AS: power"
+	(condition "A.NetClass == 'Power'")
+	(constraint track_width (min 0.4mm) (opt 0.6mm)))
+
+(rule "AS: HV (>=30V) clearance"
+	(condition "A.NetClass == 'PowerHV' || B.NetClass == 'PowerHV'")
+	(constraint clearance (min 0.4mm)))
+
+(rule "AS: HV track"
+	(condition "A.NetClass == 'PowerHV'")
+	(constraint track_width (min 0.5mm) (opt 0.8mm)))
+
+(rule "AS: LED chains"
+	(condition "A.NetClass == 'LED'")
+	(constraint track_width (min 0.5mm) (opt 0.6mm))
+	(constraint clearance (min 0.15mm)))
+
+# RF50: fill width/gap from the fab impedance calculator for THIS stackup before use.
+#(rule "AS: RF 50R coplanar"
+#	(condition "A.NetClass == 'RF50'")
+#	(constraint track_width (opt 0.XXmm))
+#	(constraint clearance (min 0.XXmm)))
+
+# ---------------- silkscreen ----------------
+(rule "AS: silk text"
+	(layer "?.Silkscreen")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box'")
+	(constraint text_height (min 0.8mm))
+	(constraint text_thickness (min 0.15mm)))

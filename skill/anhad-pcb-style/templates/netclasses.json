@@ -1,0 +1,22 @@
+{
+  "_comment": "Merge into <project>.kicad_pro -> net_settings. Values = anhad-pcb-style STD/MULTI variant (mm). For DENSE thin 2L set Default track_width 0.15, via 0.4/0.15. Patterns are examples: adapt net names. Never put style widths below fab floor.",
+  "classes": [
+    {"name": "Default", "clearance": 0.15, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3, "diff_pair_width": 0.2, "diff_pair_gap": 0.2},
+    {"name": "Fine", "clearance": 0.15, "track_width": 0.2, "via_diameter": 0.6, "via_drill": 0.3},
+    {"name": "Power", "clearance": 0.2, "track_width": 0.6, "via_diameter": 0.6, "via_drill": 0.3},
+    {"name": "PowerHV", "clearance": 0.4, "track_width": 0.8, "via_diameter": 0.6, "via_drill": 0.3},
+    {"name": "LED", "clearance": 0.15, "track_width": 0.6, "via_diameter": 0.6, "via_drill": 0.3},
+    {"name": "RF50", "clearance": 0.2, "track_width": 0.3, "via_diameter": 0.6, "via_drill": 0.3}
+  ],
+  "netclass_patterns": [
+    {"netclass": "Power", "pattern": "+3.3V*"},
+    {"netclass": "Power", "pattern": "+5V*"},
+    {"netclass": "Power", "pattern": "VBUS*"},
+    {"netclass": "PowerHV", "pattern": "*48V*"},
+    {"netclass": "PowerHV", "pattern": "+45V"},
+    {"netclass": "LED", "pattern": "Net-(D*)"}
+  ],
+  "board_setup_track_widths_ladder": [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.8, 1.0, 1.15, 1.25, 1.5, 2.0],
+  "board_setup_via_sizes": [{"diameter": 0.6, "drill": 0.3}, {"diameter": 0.4, "drill": 0.15}, {"diameter": 1.2, "drill": 0.7}],
+  "teardrop_options": {"td_onsmdpad": true, "td_onpthpad": true, "td_onvia": true, "td_ontrackend": true, "td_onroundshapesonly": false}
+}

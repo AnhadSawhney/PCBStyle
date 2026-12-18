@@ -1,0 +1,185 @@
+===== BB_v2
+   paper : A4
+   version : 20210126
+   sheets : 0
+   n_parts : 150
+   n_power_syms : 78
+   power_sym_kinds : [('GND', 37), ('+3.3V', 15), ('+5VL', 10), ('+BATT', 6), ('+6V', 5), ('VBUS', 3), ('+5VP', 2)]
+   power_per_part : 0.52
+   n_wires : 299
+   wire_len_mm p50/p90/max : (3.81, 8.89, 15.2)
+   wire_diag_% : 0.7
+   labels_local/global/hier : (67, 0, 0)
+   label_unique_nets : 32
+   label_reuse_avg : 2.09
+   label_size : [(1.27, 67)]
+   label_rot : [(180.0, 39), (0.0, 26), (270.0, 1), (90.0, 1)]
+   junctions : 123
+   noconnects : 22
+   texts : 36
+   text_sizes : [((1.27, False), 33), ((2.0066, False), 2), ((1.27, True), 1)]
+   text_samples : ['lipo 3s\\n1000mah\\n12.6v - 9v', 'Battlebots Control Board', 'VOLTAGE REGULATORS', 'EN Active NC / HIGH\\nDisabled LOW\\nRT: 100k = 480kHz', 'TLE94004 output \\nstages have body \\ndiodes that handle \\nflyback\\n\\n', '4A - motors total\\n4A - servos + LEDs', 'Pulled LOW\\nelsewhere', 'ADC', 'ADC', 'ADC', 'ADC', 'ADC', 'ADC', 'F']
+   rects : 0
+   rect_styles : []
+   polylines : 47
+   sym_rot : [(0.0, 93), (90.0, 22), (180.0, 19), (270.0, 16)]
+   sym_mirror : [(None, 113), ('x', 25), ('y', 12)]
+   sym_on_1.27grid_% : 100.0
+   sym_on_2.54grid_% : 23.7
+   wire_end_on_1.27_% : 100.0
+   value_visible_% : 88.7
+   ref_visible_% : 99.3
+   footprint_filled_% : 100.0
+   mpn_fields : [('Field4', 1), ('Field5', 1), ('Field6', 1)]
+   value_samples : [('12k', 16), ('1uF', 14), ('10uF', 13), ('0.1uF', 12), ('270', 7), ('470', 5), ('1k', 3), ('NC', 3), ('18k', 2), ('27', 2), ('22nF', 2), ('470pF', 2), ('47pF', 2), ('3.3uH', 1)]
+   title_block : None
+   lib_prefixes : [('Device', 107), ('Connector', 14), ('Connector_Generic', 13), ('Switch', 3), ('Regulator_Linear', 3), ('BattlebotsController', 2), ('Graphic', 1), ('Interface_Optical', 1)]
+   used_extent_mm : (267, 175)
+===== Basilisk
+   paper : A4
+   version : 20230121
+   sheets : 0
+   n_parts : 68
+   n_power_syms : 56
+   power_sym_kinds : [('GND', 27), ('+3.3V', 16), ('+5V', 7), ('VBUS', 4), ('+12V', 2)]
+   power_per_part : 0.82
+   n_wires : 192
+   wire_len_mm p50/p90/max : (5.08, 10.16, 20.3)
+   wire_diag_% : 1.0
+   labels_local/global/hier : (91, 0, 0)
+   label_unique_nets : 45
+   label_reuse_avg : 2.02
+   label_size : [(1.27, 91)]
+   label_rot : [(180.0, 58), (0.0, 32), (90.0, 1)]
+   junctions : 48
+   noconnects : 23
+   texts : 9
+   text_sizes : [((1.27, False), 9)]
+   text_samples : ['DNP', '2V', 'USB port cannot feed Matrix', 'WURTH 7447798720', '500 - 20kOhm', 'IO7\\nIO8\\nIO9\\nIO10\\nIO6\\nIO11', 'Pulled high for\\ndual SPI', 'INPUT ONLY', 'INPUT ONLY']
+   rects : 0
+   rect_styles : []
+   polylines : 0
+   sym_rot : [(0.0, 44), (270.0, 9), (180.0, 8), (90.0, 7)]
+   sym_mirror : [(None, 47), ('x', 15), ('y', 6)]
+   sym_on_1.27grid_% : 100.0
+   sym_on_2.54grid_% : 20.2
+   wire_end_on_1.27_% : 100.0
+   value_visible_% : 100.0
+   ref_visible_% : 100.0
+   footprint_filled_% : 100.0
+   mpn_fields : []
+   value_samples : [('0.1uf', 18), ('10k', 6), ('53.6k', 2), ('270', 2), ('470', 2), ('5.1k', 2), ('27', 2), ('47p', 2), ('PDV-P8103', 1), ('10.2k', 1), ('16.9k', 1), ('47pf', 1), ('4.7n', 1), ('68', 1)]
+   title_block : None
+   lib_prefixes : [('Device', 52), ('Connector_Generic', 3), ('Switch', 2), ('Connector', 2), ('Logic_LevelTranslator', 2), ('Sensor_Optical', 1), ('Interface_USB', 1), ('Regulator_Switching', 1)]
+   used_extent_mm : (249, 165)
+===== TET_LED
+   paper : B
+   version : 20250114
+   sheets : 0
+   n_parts : 167
+   n_power_syms : 52
+   power_sym_kinds : [('GND', 30), ('+19.5V', 14), ('+45V', 8)]
+   power_per_part : 0.31
+   n_wires : 248
+   wire_len_mm p50/p90/max : (3.81, 13.97, 35.6)
+   wire_diag_% : 0.0
+   labels_local/global/hier : (30, 0, 0)
+   label_unique_nets : 12
+   label_reuse_avg : 2.5
+   label_size : [(1.27, 30)]
+   label_rot : [(0.0, 24), (180.0, 6)]
+   junctions : 54
+   noconnects : 0
+   texts : 28
+   text_sizes : [((1.27, False), 20), ((5.08, True), 8)]
+   text_samples : ['Jumpers', 'Boost Converter', 'LEDs', 'Temperature', 'Current Regulators', 'Comms \\nConnector', 'Fiducials', 'Mounting Holes', '0.15 Ohm\\nLoss from \\ntrace', 'Use thermally \\nstable capacitors here', '14 leds', 'VF = 2.38V\\nTotal: 42.84V', '0.15 Ohm\\nLoss from \\ntrace', '0.15 Ohm\\nLoss from \\ntrace']
+   rects : 8
+   rect_styles : [('default', 8)]
+   polylines : 0
+   sym_rot : [(180.0, 93), (0.0, 51), (90.0, 22), (270.0, 1)]
+   sym_mirror : [(None, 137), ('x', 16), ('y', 14)]
+   sym_on_1.27grid_% : 100.0
+   sym_on_2.54grid_% : 12.3
+   wire_end_on_1.27_% : 100.0
+   value_visible_% : 100.0
+   ref_visible_% : 100.0
+   footprint_filled_% : 100.0
+   mpn_fields : [('Height', 90), ('Mouser Part Number', 90), ('Mouser Price/Stock', 90), ('Manufacturer_Name', 90), ('Manufacturer_Part_Number', 90), ('Digikey PN', 36), ('MPN', 36), ('Unit Cost', 36)]
+   value_samples : [('0', 9), ('1u', 9), ('2.49', 6), ('220n', 5), ('22u', 5), ('x', 2), ('11', 2), ('6.8', 2), ('16.9K', 2), ('1M', 1), ('3.3nF', 1), ('4.99', 1), ('5.1k', 1), ('22nF', 1)]
+   title_block : None
+   lib_prefixes : [('Device', 111), ('Tetris', 43), ('Mechanical', 11), ('Connector_Generic_MountingPin', 1), ('Connector', 1)]
+   used_extent_mm : (382, 210)
+===== TET_MCU
+   paper : A3
+   version : 20250114
+   sheets : 0
+   n_parts : 87
+   n_power_syms : 63
+   power_sym_kinds : [('GND', 39), ('+3.3V', 17), ('VBUS', 7)]
+   power_per_part : 0.72
+   n_wires : 202
+   wire_len_mm p50/p90/max : (5.08, 16.51, 27.9)
+   wire_diag_% : 0.0
+   labels_local/global/hier : (49, 0, 0)
+   label_unique_nets : 21
+   label_reuse_avg : 2.33
+   label_size : [(1.27, 49)]
+   label_rot : [(180.0, 26), (0.0, 20), (90.0, 2), (270.0, 1)]
+   junctions : 61
+   noconnects : 8
+   texts : 34
+   text_sizes : [((1.27, False), 23), ((5.08, True), 10), ((0.635, False), 1)]
+   text_samples : ['Board\\nConnector', 'Fiducial', 'STM32 Programming', 'PD Chip', 'Mounting Holes', 'Status LEDs', '3.3V Buck', 'MCU + Antenna', 'USB C Port', 'NFC Chip + Antenna', 'AP2204RA-3.3', 'PA10 forced high during reset = \\njump into bootloader over UART\\nUART', '32.768 kHz', 'Check that 1u is acceptable here instead of 220n']
+   rects : 10
+   rect_styles : [('solid', 10)]
+   polylines : 0
+   sym_rot : [(0.0, 41), (90.0, 21), (270.0, 17), (180.0, 8)]
+   sym_mirror : [(None, 53), ('x', 25), ('y', 9)]
+   sym_on_1.27grid_% : 100.0
+   sym_on_2.54grid_% : 24.0
+   wire_end_on_1.27_% : 100.0
+   value_visible_% : 94.3
+   ref_visible_% : 100.0
+   footprint_filled_% : 100.0
+   mpn_fields : []
+   value_samples : [('x', 16), ('1u', 8), ('5.1k', 7), ('100n', 6), ('18p', 3), ('1k', 2), ('27p', 2), ('100p', 2), ('12n', 1), ('47uH', 1), ('200k', 1)]
+   title_block : None
+   lib_prefixes : [('Device', 59), ('Connector', 8), ('Mechanical', 7), ('Tetris', 4), ('Switch', 3), ('Jumper', 2), ('Regulator_Linear', 1), ('Interface_USB', 1)]
+   used_extent_mm : (345, 215)
+===== TET_SIM
+   paper : A4
+   version : 20250114
+   sheets : 0
+   n_parts : 43
+   n_power_syms : 0
+   power_sym_kinds : []
+   power_per_part : 0.0
+   n_wires : 53
+   wire_len_mm p50/p90/max : (3.81, 15.24, 68.6)
+   wire_diag_% : 0.0
+   labels_local/global/hier : (4, 0, 0)
+   label_unique_nets : 4
+   label_reuse_avg : 1.0
+   label_size : [(1.27, 4)]
+   label_rot : [(0.0, 2), (180.0, 2)]
+   junctions : 3
+   noconnects : 1
+   texts : 7
+   text_sizes : [((1.27, False), 7)]
+   text_samples : ['.param REXT=2.43', '0.15 Ohm\\nLoss from \\ntrace', '0.15 Ohm\\nLoss from \\ntrace', 'VF = 2.95V\\nTotal: 41.3V', '13 leds', 'VF = 3.12V\\nTotal: 40.56V', '.param R_LED_PKG=1.25\\n']
+   rects : 0
+   rect_styles : []
+   polylines : 0
+   sym_rot : [(180.0, 28), (0.0, 12), (90.0, 3)]
+   sym_mirror : [(None, 43)]
+   sym_on_1.27grid_% : 100.0
+   sym_on_2.54grid_% : 65.1
+   wire_end_on_1.27_% : 100.0
+   value_visible_% : 100.0
+   ref_visible_% : 76.7
+   footprint_filled_% : 62.8
+   mpn_fields : [('Sim.Library', 28), ('Sim.Name', 28), ('Height', 27), ('Mouser Part Number', 27), ('Mouser Price/Stock', 27), ('Manufacturer_Name', 27), ('Manufacturer_Part_Number', 27), ('Sim.Params', 13)]
+   value_samples : [('11.5', 1), ('{REXT}', 1), ('7.68', 1)]
+   title_block : {'title': ['10mA-350mA. ADJ LINEAR LED CONSTANT CURRENT REGULATOR'], 'date': ['2025-04-25'], 'rev': ['1'], 'company': ['astroelectronic@'], 'comment': ['4', 'AE01003421']}
+   lib_prefixes : [('Device', 27), ('BCR421UW6', 14), ('Simulation_SPICE', 2)]
+   used_extent_mm : (190, 160)
