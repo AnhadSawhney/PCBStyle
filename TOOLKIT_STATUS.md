@@ -1,0 +1,24 @@
+# pcbtool toolkit — status + handoff (2026-12-19, cloud session → local agents)
+Reference: `skill/anhad-pcb-style/references/routing_tools.md`. Entry: `python3 skill/anhad-pcb-style/tools/pcbtool.py -h`.
+Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyamg` (cairocffi needs the Cairo DLL: KiCad ships `libcairo-2.dll` in `C:\Program Files\KiCad\10.0\bin` — put that on PATH, or `pip install pycairo` which pcbkit falls back to). kicad-cli is found at the default KiCad 10 path automatically.
+
+## Verified (cloud, on copies of LEDJacket CC/MZ)
+- Board model: pad polygons match KiCad's own (pcbnew) shapes exactly (1772/1772 pads); arcs, footprint Edge.Cuts cutouts, KiCad 6–10 net formats.
+- apply: text edits, untouched bytes identical, backup, idempotent by tag. E2E on CC copy: route /RE_N_22,/RE_N_24 → check (0 errors) → apply → refill → DRC: unconnected −2, no new errors (16 s DRC).
+- check/lint catch NECK (R14), NARROW, ANGLE, CLEARANCE (HV 0.4), EDGE, LADDER, VIA_SIZE/COUNT, DANGLING, new ISLANDS.
+- ratsnest from real copper connectivity (zone fills included). Shows 0 mm items = missing layer change (track ends on two layers at one point).
+- irdrop: CC +5V_ISH_LEDS (U32.5 → BUS4/BUS5/MP1 2.5 A each) max drop 3.5 mV, 18 s; GND return 6.2 mV, one hotspot In1 (121.4, 202.1) 125 % of IPC-2152 1 mm/10 °C guide.
+- tests: `python3 -m pytest -q skill/anhad-pcb-style/tools/tests` (fixtures copied to /tmp/fx; skip if missing).
+
+## Router state / known limits
+- MZ /DI_ + /RE_N_ (106 connections) on In4+In1 at grid 0.1: only 41 have a single-layer path at all (static copper separates the rest: connector lattice / cell rows) → they need a layer change or deliberate via (`--via-cost 300 --via-keepout ...`) or a pin/SR-output reassignment (MZ side only). See latest run numbers in the board threads.
+- Negotiation keeps the previous route when a re-search fails; present cost capped (30).
+- Output is octilinear, constant width, ends exact on pad/via centres, elongated pads left along their axis. Not yet: automatic bundling/even spacing of parallel nets (use `bus` for bundles), pools for pin-swap (was in LEDJacket scratch pathfinder.py `pools`; port if needed — `git show 419d94c:import/ledjacket_scratch/pathfinder.py`).
+- `via_lattice` (escape) does not yet produce a clean J_MEZZ1 north row (reports conflicts); the accepted v5 lattice is already on the MZ board.
+- qfn_spider bends corner pins toward the side end (radial); confirm with Anhad if it matters.
+- islands on stored fills: stale fills give false "starved" areas — refill first (`pcbtool refill`) or use `--emulate`.
+
+## Next (in priority order)
+1. Feedback from CC and MZ routing threads → fix/extend.
+2. Router: pin-swap pools; bundle post-pass (re-route each net with neighbours fixed, prefer constant offset to neighbour = even spacing); via-site planner that puts all new vias of a group in one neat row.
+3. escape.via_lattice: inward+outward split so 80-pin dual-row connectors fully escape.

@@ -204,15 +204,12 @@ def _cells_to_runs(path, Gd, LAY):
 
 def route(B, conns, layers, width=0.25, clear=0.15, edge=0.5, grid=0.05, turn=4.0, via_cost=0.0, via=(0.6, 0.3),
           iters=40, budget=600, region=None, margin=4.0, keepout=None, via_keepout=(), zone_cost=None, zone_block=(),
-          pres0=0.5, hfac=0.3, maxexp=6_000_000, tag='route', verbose=True, hug=0.0):
+          pres0=0.5, pres_cap=30.0, hfac=0.3, maxexp=6_000_000, tag='route', verbose=True, hug=0.0):
     T0 = time.time()
     log = (lambda *a: print(*a, flush=True)) if verbose else (lambda *a: None)
     LAY = list(layers.keys()); lmul = np.array([float(layers[k]) for k in LAY], np.float32)
-    if region is None:
-        xs = [c['a']['at'][0] for c in conns] + [c['b']['at'][0] for c in conns]
-        ys = [c['a']['at'][1] for c in conns] + [c['b']['at'][1] for c in conns]
-        bb = B.bbox()
-        region = [max(bb[0], min(xs) - margin), max(bb[1], min(ys) - margin), min(bb[2], max(xs) + margin), min(bb[3], max(ys) + margin)]
+    if region is None:  # whole board: a cropped window silently cuts lanes along the board edge
+        bb = B.bbox(); region = [bb[0] - 0.5, bb[1] - 0.5, bb[2] + 0.5, bb[3] + 0.5]
     Gd = Grid(region, grid); NX, NY = Gd.NX, Gd.NY; L_ = len(LAY)
     infl = clear + width / 2
     log('grid %dx%d x %d layers @%.3f, region %s' % (NX, NY, L_, grid, [round(v, 2) for v in region]))
@@ -271,7 +268,7 @@ def route(B, conns, layers, width=0.25, clear=0.15, edge=0.5, grid=0.05, turn=4.
                 li = li_of[l]
                 for (i, j) in cells:
                     if 0 <= i < NX and 0 <= j < NY: free[li, j, i] = True
-    comp = [(_label(free[li], structure=np.ones((3, 3)))[0]) for li in range(L_)]
+    comp = [(_label(free[li])[0]) for li in range(L_)]  # 4-connected: diagonal moves need both orthogonal neighbours free
     reach = []
     for k, (ta, tb) in enumerate(terms):
         ok = []
@@ -282,6 +279,8 @@ def route(B, conns, layers, width=0.25, clear=0.15, edge=0.5, grid=0.05, turn=4.
                 cb = comp[li][tb.ci[1], tb.ci[0]] if 0 <= tb.ci[0] < NX and 0 <= tb.ci[1] < NY else 0
                 if ca and ca == cb: ok.append(l)
         reach.append(ok)
+        if verbose == 2 and not ok:
+            log('  unreachable %s: ' % conns[k]['net'] + ' '.join('%s a=%d(%d cells) b=%d(%d cells)' % (l, comp[li_of[l]][ta.ci[1], ta.ci[0]], len(ta.cells.get(l, [])), comp[li_of[l]][tb.ci[1], tb.ci[0]], len(tb.cells.get(l, []))) for l in LAY if l in ta.cells and l in tb.cells))
     nov = [k for k in range(len(conns)) if not reach[k]]
     log('single-layer reachable: %d/%d connections' % (len(conns) - len(nov), len(conns)))
     offs = _disk((width + clear) / grid)
@@ -344,15 +343,18 @@ def route(B, conns, layers, width=0.25, clear=0.15, edge=0.5, grid=0.05, turn=4.
     order = sorted(range(len(conns)), key=lambda k: -conns[k].get('dist', 0))
     todo = order; failed = set(); it = 0
     for it in range(iters):
-        pres = pres0 * (1.6 ** it)
+        pres = min(pres0 * (1.6 ** it), pres_cap)
         failed = set()
         for k in todo:
-            if k in routes:
-                cells, vias, cst, path = routes.pop(k); K.stampL(occ, cells, offs, -1.0); K.stampV(occ, vias, voffs_st, -1.0)
             if via_cost <= 0 and not reach[k]: failed.add(k); continue
+            old = routes.pop(k, None)
+            if old is not None:
+                K.stampL(occ, old[0], offs, -1.0); K.stampV(occ, old[1], voffs_st, -1.0)
             r = search_one(k, pres)
             if r is None:
-                r = search_one(k, min(pres, 1.0), 2.0, 3 * maxexp)
+                r = search_one(k, min(pres, 1.0), 2.0, 2 * maxexp)
+            if r is None:
+                r = old  # keep the previous (conflicting) route in negotiation rather than dropping it
             if r is None: failed.add(k); continue
             routes[k] = r; K.stampL(occ, r[0], offs, 1.0); K.stampV(occ, r[1], voffs_st, 1.0)
             if time.time() - T0 > budget: break
@@ -406,6 +408,13 @@ def route(B, conns, layers, width=0.25, clear=0.15, edge=0.5, grid=0.05, turn=4.
     return {'spec': spec, 'report': report, 'summary': summ}
 
 
+def _js(v):
+    """json given inline or as a file path"""
+    if not v: return None
+    v = v.strip()
+    return json.loads(v) if v[0] in '[{' else json.load(open(v))
+
+
 def _parse_layers(s):
     out = {}
     for part in s.split(','):
@@ -448,8 +457,8 @@ def cli(argv):
     if not conns: return 0
     res = route(B, conns, _parse_layers(a.layers), a.width, a.clear, a.edge, a.grid, a.turn, a.via_cost, iters=a.iters, budget=a.budget,
                 region=[float(v) for v in a.region.split(',')] if a.region else None,
-                keepout=json.load(open(a.keepout)) if a.keepout else None, via_keepout=json.load(open(a.via_keepout)) if a.via_keepout else (),
-                zone_cost=json.loads(a.zone_cost) if a.zone_cost else None, tag=a.tag, hug=a.hug)
+                keepout=_js(a.keepout), via_keepout=_js(a.via_keepout) or (),
+                zone_cost=_js(a.zone_cost), tag=a.tag, hug=a.hug)
     json.dump(res['spec'], open(a.out, 'w'), indent=0)
     if a.report: json.dump(res['report'], open(a.report, 'w'), indent=1)
     for r in res['report']:

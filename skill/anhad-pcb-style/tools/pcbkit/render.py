@@ -1,6 +1,9 @@
 """Annotated PNG renders of a Board for human review.  CLI: python -m pcbkit.render board.kicad_pcb -o out.png [...]"""
 import argparse, json, math, os, sys
-import cairocffi as cairo
+try:
+    import cairocffi as cairo
+except Exception:  # Windows without the cairo DLL: pycairo
+    import cairo
 
 COL = {'F.Cu': (0.86, 0.2, 0.2), 'B.Cu': (0.2, 0.45, 0.95), 'In1.Cu': (0.9, 0.8, 0.15), 'In2.Cu': (0.25, 0.8, 0.35),
        'In3.Cu': (0.8, 0.35, 0.8), 'In4.Cu': (0.25, 0.8, 0.8), 'In5.Cu': (0.9, 0.55, 0.2), 'In6.Cu': (0.6, 0.6, 0.9)}

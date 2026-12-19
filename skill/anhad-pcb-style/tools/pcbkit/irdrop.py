@@ -11,7 +11,10 @@ Coordinates are KiCad mm (y down). Limitations: no thermal feedback, no skin eff
 (refill first!), grid-resolution current crowding at pad corners/vias (hotspots use a --smooth window)."""
 import argparse, json, math, os, re, sys, time
 import numpy as np
-import cairocffi as cairo
+try:
+    import cairocffi as cairo
+except Exception:  # Windows without the cairo DLL: pycairo
+    import cairo
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 from scipy.sparse.csgraph import connected_components

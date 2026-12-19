@@ -238,12 +238,18 @@ class Board:
         if not polys:
             from shapely.geometry import box
             return box(*self.bbox())
-        outer = polys[0]
-        # polygonize returns faces; the board = outer face(s) that are not holes. Use even-odd on containment depth.
-        res = outer
-        for p in polys[1:]:
-            depth = sum(1 for q in polys if q is not p and q.area > p.area and q.contains(p.representative_point()))
-            res = res.difference(p) if depth % 2 == 1 else res.union(p)
+        # faces from polygonize may carry holes; classify every closed ring by how many other rings contain it (even-odd)
+        from shapely.geometry import Polygon as _P
+        rings = sorted({tuple(p.exterior.coords) for p in polys}, key=lambda r: -_P(r).area)
+        rp = [_P(r).buffer(0) for r in rings]
+        res = None
+        for i, p in enumerate(rp):
+            pt = p.representative_point()
+            depth = sum(1 for j, q in enumerate(rp) if j != i and q.area > p.area and q.contains(pt))
+            if depth % 2 == 0:
+                res = p if res is None else res.union(p)
+            elif res is not None:
+                res = res.difference(p)
         return res.buffer(0)
 
     def fp(self, ref):
