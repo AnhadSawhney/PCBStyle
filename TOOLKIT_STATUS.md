@@ -7,9 +7,9 @@ Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyam
 - apply: text edits, untouched bytes identical, backup, idempotent by tag. E2E on CC copy: route /RE_N_22,/RE_N_24 → check (0 errors) → apply → refill → DRC: unconnected −2, no new errors (16 s DRC).
 - check/lint catch NECK (R14), NARROW, ANGLE, CLEARANCE (HV 0.4), EDGE, LADDER, VIA_SIZE/COUNT, DANGLING, new ISLANDS.
 - ratsnest from real copper connectivity (zone fills included). Shows 0 mm items = missing layer change (track ends on two layers at one point).
-- irdrop: CC +5V_ISH_LEDS (U32.5 → BUS4/BUS5/MP1 2.5 A each) max drop 3.5 mV, 18 s; GND return 6.2 mV, one hotspot In1 (121.4, 202.1) 125 % of IPC-2152 1 mm/10 °C guide.
+- irdrop: CC +5V_ISH_LEDS (U32.5 → BUS4/BUS5/MP1 2.5 A each) max drop 3.5 mV, 18 s. GND return (corrected 2026-12-19: U32 pin 2 is the ACS772 LOGIC ground, not the return path; the return enters at J27's GND MP pads): 3.2 mV, no hotspot over the IPC guide.
 - irdrop repro (CC checkpoint 20261218_0143_start, 1 oz all layers from stackup default):
-  `pcbtool.py irdrop CentralController.kicad_pcb --net GND --source U32.2 --sink BUS6:3.75 --sink BUS7:3.75 --grid 0.1 --out out_gnd` (auto-coarsened to 0.125 mm: 2.58 M nodes > --max-nodes) → max drop 6.2 mV, In1 hotspot (121.42, 202.11) 3.10 A/mm smoothed (0.4 mm window) = 125 % of the IPC-2152 1 mm/10 °C guide.
+  `pcbtool.py irdrop CentralController.kicad_pcb --net GND --source J27 --sink BUS6:3.75 --sink BUS7:3.75 --grid 0.1 --out out_gnd` (source = both J27 MP pads; auto-coarsened to 0.125 mm, 2.31 M nodes) → drop BUS6 3.19 mV (0.85 mΩ), BUS7 2.62 mV (0.70 mΩ); worst density B.Cu (124.30, 247.86) 1.47 A/mm smoothed = 59 % of the IPC-2152 1 mm/10 °C guide; worst barrel J28 THT pad 1.06 A. The old In1 (121.4, 202.1) 125 % hotspot came from the wrong source (U32.2) and is not real. Runtime 1105 s on Windows WITHOUT pyamg (install it: `py -3.12 -m pip install pyamg`).
   `--net +5V_ISH_LEDS --source U32.5 --sink BUS4:2.5 --sink BUS5:2.5 --sink MP1:2.5` → 3.5 mV, worst 1.44 A/mm (58 %). Sources/sinks were picked from the pad list, not the schematic: confirm the real load currents.
 - tests: `python3 -m pytest -q skill/anhad-pcb-style/tools/tests` (fixtures copied to /tmp/fx; skip if missing).
 
