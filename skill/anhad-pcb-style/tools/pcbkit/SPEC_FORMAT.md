@@ -6,7 +6,8 @@
   "zones":  [{"layer":"F.Cu","net":"+5V","priority":10,"pts":[[x,y],..],"clearance":0.15,"min_thickness":0.25,"fillet":0.35,"name":""}],
   "delete_uuids": ["..."],                  # tracks/vias/zones by uuid
   "setnet": [{"uuid":"..","net":".."}],     # retarget a track/via
-  "padnet": [{"ref":"U3","pad":"7","net":".."}]
+  "padnet": [{"ref":"U3","pad":"7","net":".."}],
+  "newnets": ["/JTAG_TCK"]                  # nets the spec may create (apply otherwise refuses unknown nets as typos)
 }
 Units mm, KiCad coordinates (y down). Generators never write the board themselves: they emit a spec, `pcbtool check` validates it
 (clearance + style lint), `pcbtool apply` writes it (backup + idempotent), `pcbtool refill` refills zones.

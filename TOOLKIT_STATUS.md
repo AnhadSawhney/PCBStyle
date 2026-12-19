@@ -8,6 +8,9 @@ Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyam
 - check/lint catch NECK (R14), NARROW, ANGLE, CLEARANCE (HV 0.4), EDGE, LADDER, VIA_SIZE/COUNT, DANGLING, new ISLANDS.
 - ratsnest from real copper connectivity (zone fills included). Shows 0 mm items = missing layer change (track ends on two layers at one point).
 - irdrop: CC +5V_ISH_LEDS (U32.5 → BUS4/BUS5/MP1 2.5 A each) max drop 3.5 mV, 18 s; GND return 6.2 mV, one hotspot In1 (121.4, 202.1) 125 % of IPC-2152 1 mm/10 °C guide.
+- irdrop repro (CC checkpoint 20261218_0143_start, 1 oz all layers from stackup default):
+  `pcbtool.py irdrop CentralController.kicad_pcb --net GND --source U32.2 --sink BUS6:3.75 --sink BUS7:3.75 --grid 0.1 --out out_gnd` (auto-coarsened to 0.125 mm: 2.58 M nodes > --max-nodes) → max drop 6.2 mV, In1 hotspot (121.42, 202.11) 3.10 A/mm smoothed (0.4 mm window) = 125 % of the IPC-2152 1 mm/10 °C guide.
+  `--net +5V_ISH_LEDS --source U32.5 --sink BUS4:2.5 --sink BUS5:2.5 --sink MP1:2.5` → 3.5 mV, worst 1.44 A/mm (58 %). Sources/sinks were picked from the pad list, not the schematic: confirm the real load currents.
 - tests: `python3 -m pytest -q skill/anhad-pcb-style/tools/tests` (fixtures copied to /tmp/fx; skip if missing).
 
 - netcheck: MZ = only intentional J_MEZZ1 DI swap (11 pins) + 5 mounting holes on GND not in schematic; CC = U28 DI swap, RE_N swap across U37/U39/U43, and 2 REAL mismatches: J1.1 and U1.38 are /JTAG_TCK in the schematic but +5V_DIRECT_PROTECTED on the board (checkpoint 0143 copy) — check on the live board.
@@ -30,6 +33,11 @@ Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyam
 - pathfinder.py: swap POOLS (driver/receiver ends classified by which pads the copper island touches; MZ-side DI/SR reassignment only), per-pool layers, polish/bundle pass. Port into pcbkit/route.py as `pools` in conns + a `polish` step.
 - pf_to_board.py (pathfinder output → spec/board) and annot_render.py (annotations) → fold into route.cli / render.ask.
 - FMM fields as float16 cache per connection (memory) and reuse across runs (npz next to the spec).
+
+## CC feedback round 1 (07:17Z)
+- done: `islands --baseline BOARD|json` (NEW/FIXED delta; output sorted by area), `apply` honours spec `newnets` (creates nets missing from the board, e.g. /JTAG_TCK; old-format net tables get new codes), irdrop repro above.
+- route targets: pcbkit anchors always carry `layers` and the router only starts/ends on the terminal's own layers (pad layers, via span, track-end layer), so a bare (x,y) target cannot land on a wrong layer. Keep it that way when porting bridge_route.py.
+- TODO from LEDJacket scratch/scripts/bridge_route.py: auto via-site search (per-layer Dijkstra maps from both ends + all-layer-clear mask → cheapest via cell), per-job via_cost (conns[i]['via_cost']), multiple seed sources/targets per connection, "group follow" penalty keeping lanes of a group parallel.
 
 ## Next (in priority order)
 1. Feedback from CC and MZ routing threads → fix/extend.

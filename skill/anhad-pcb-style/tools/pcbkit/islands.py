@@ -296,11 +296,26 @@ def cli(argv):
     ap.add_argument('board'); ap.add_argument('--layer', action='append'); ap.add_argument('--net', action='append')
     ap.add_argument('--emulate', action='store_true'); ap.add_argument('--spec'); ap.add_argument('--region')
     ap.add_argument('--min-area', type=float, default=1.0); ap.add_argument('--json'); ap.add_argument('--top', type=int, default=25)
+    ap.add_argument('--baseline', help='other board (e.g. the pre-edit backup) or an islands --json file: report only NEW / FIXED areas')
     a = ap.parse_args(argv)
     B = _board.load(a.board); t0 = time.time()
     region = tuple(float(v) for v in a.region.split(',')) if a.region else None
     if a.spec: res = islands_for_spec(B, json.load(open(a.spec)), region=region, min_area=a.min_area, nets=a.net)
     else: res = find_islands(B, a.net, a.layer, a.emulate, region, a.min_area)
+    res = sorted(res, key=lambda d: -d['area'])
+    if a.baseline:
+        if a.baseline.endswith('.json'): base = json.load(open(a.baseline))
+        else: base = find_islands(_board.load(a.baseline), a.net, a.layer, a.emulate, region, a.min_area)
+        def key(d):  # same zone net/layer/kind and overlapping bbox = same area
+            return (d['net'], d['layer'], d['kind'])
+        def same(d, e):
+            b1, b2 = d['bbox'], e['bbox']
+            return key(d) == key(e) and not (b1[2] < b2[0] or b2[2] < b1[0] or b1[3] < b2[1] or b2[3] < b1[1]) and abs(d['area'] - e['area']) < 0.5 * max(d['area'], e['area']) + 0.5
+        new = [d for d in res if not any(same(d, e) for e in base)]
+        fixed = [e for e in base if not any(same(d, e) for d in res)]
+        print('baseline %d areas, now %d: NEW %d (%.1f mm2), FIXED %d (%.1f mm2)' % (len(base), len(res), len(new), sum(d['area'] for d in new), len(fixed), sum(d['area'] for d in fixed)))
+        for e in fixed[:a.top]: print('FIXED    %-22s %-7s %7.2f mm2 @%s' % (e['net'], e['layer'], e['area'], e['centroid']))
+        print('NEW areas:'); res = new
     for d in res[:a.top]:
         print('%-8s %-22s %-7s %7.2f mm2 @%s fence=%s' % (d['kind'], d['net'], d['layer'], d['area'], d['centroid'],
               ','.join('%s:%s' % (f['net'], f['kind']) for f in d['fence'][:4])))

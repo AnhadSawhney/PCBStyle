@@ -313,7 +313,7 @@ def route(B, conns, layers, width=0.25, clear=0.15, edge=0.5, grid=0.05, turn=4.
             d = skfmm.distance(np.ma.MaskedArray(phi, ~m), dx=1.0)
             dd = np.ma.filled(d, 1e30).astype(np.float32); dd[~m] = 1e30
             hf[li] = np.maximum(dd - 1.0, 0)  # admissible: fmm distance is from the zero contour
-        if len(fields) > 64: fields.clear()
+        if len(fields) > 160: fields.clear()  # ~22 MB per target per 4 layers at MZ size
         fields[key] = hf
         return hf
 

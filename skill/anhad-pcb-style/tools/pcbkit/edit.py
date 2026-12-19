@@ -154,6 +154,7 @@ def apply(board_path, spec, out=None, ledger=None, backup=True):
     B = Board.load(board_path)
     netcode = B.netcode if B.netcode else None
     for item in spec.get('paths', []) + spec.get('vias', []) + spec.get('zones', []) + spec.get('setnet', []) + spec.get('padnet', []):
+        if item['net'] in spec.get('newnets', []): continue
         if item['net'] not in B.nets and not netcode and item['net'] not in {p['net'] for p in B.pads}:
             # KiCad 10 boards without a net table accept any name, but a typo would create a floating net: refuse
             raise KeyError('net not on board: %r' % item['net'])
@@ -161,6 +162,16 @@ def apply(board_path, spec, out=None, ledger=None, backup=True):
     L = json.load(open(lp)) if os.path.exists(lp) else {}
     tag = spec.get('tag')
     prev = L.get(tag, {}).get('uuids', []) if tag else []
+    if netcode and spec.get('newnets'):
+        # old (<=KiCad 9) formats keep a net table: append new nets with fresh codes
+        nxt = max(int(c) for c in netcode.values()) + 1; add = ''
+        for n in spec['newnets']:
+            if n not in netcode:
+                netcode[n] = str(nxt); add += '\t(net %d %s)\n' % (nxt, sexpr.q(n)); nxt += 1
+        if add:
+            m = list(re.finditer(r'\n\t\(net \d+ [^\n]*\)', text))
+            k = m[-1].end() + 1 if m else text.index('\n') + 1
+            text = text[:k] + add + text[k:]
     new_text, added, stats = build(text, spec, netcode, prev)
     dst = out or board_path
     if backup and dst == board_path:
