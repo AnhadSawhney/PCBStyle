@@ -10,6 +10,9 @@ Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyam
 - irdrop: CC +5V_ISH_LEDS (U32.5 → BUS4/BUS5/MP1 2.5 A each) max drop 3.5 mV, 18 s; GND return 6.2 mV, one hotspot In1 (121.4, 202.1) 125 % of IPC-2152 1 mm/10 °C guide.
 - tests: `python3 -m pytest -q skill/anhad-pcb-style/tools/tests` (fixtures copied to /tmp/fx; skip if missing).
 
+- netcheck: MZ = only intentional J_MEZZ1 DI swap (11 pins) + 5 mounting holes on GND not in schematic; CC = U28 DI swap, RE_N swap across U37/U39/U43, and 2 REAL mismatches: J1.1 and U1.38 are /JTAG_TCK in the schematic but +5V_DIRECT_PROTECTED on the board (checkpoint 0143 copy) — check on the live board.
+- schdiff: works (CentralController.kicad_sch bccefe3 vs 6584784, 4.5 s); HTML overlay not browser-checked.
+
 ## Router state / known limits
 - MZ /DI_ + /RE_N_ (106 connections) on In4+In1 at grid 0.1: only 41 have a single-layer path at all (static copper separates the rest: connector lattice / cell rows) → they need a layer change or deliberate via (`--via-cost 300 --via-keepout ...`) or a pin/SR-output reassignment (MZ side only). See latest run numbers in the board threads.
 - Negotiation keeps the previous route when a re-search fails; present cost capped (30).

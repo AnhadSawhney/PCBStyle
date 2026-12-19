@@ -34,6 +34,8 @@ Spec format: `tools/pcbkit/SPEC_FORMAT.md` (paths/vias/zones/delete_uuids/setnet
 | apply BOARD SPEC.. | write specs (runs `check` first; `--force` to override) | `--out --tag --no-backup` |
 | refill BOARD | headless zone refill (backup first) | |
 | render | per-layer/stacked PNGs, spec overlay, marks, highlight nets | `--layers --region --stack --nets --spec --marks --drc` |
+| netcheck BOARD | PCB pad nets vs schematic netlist (kicad-cli export): MISMATCH / MISSING / EXTRA / NET_RENAMED, intentional SWAPS (pin permutations, incl. across ICs of one net family) listed separately; `--swaps {"allowed":[{"ref":..},{"net_regex":..}]}` | `--sch --netlist --json` |
+| schdiff SCH | visual schematic diff between git revisions (kicad-cli SVG; index.html with side-by-side / red-cyan overlay / slider + symbol/label change list). KiRI is bash/Linux, no KiCad 10 → not used | `--rev-a HEAD --rev-b WORKTREE --repo --out` |
 | ask | question pack for Anhad: overview + area zooms + per-option images, refs/nets/points labelled, ask.md | see workflow.md W4 |
 | consult | render pack + context.json (rules, nets, refs in area) for the layout consultant thread | `--region --nets --spec --question` |
 

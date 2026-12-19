@@ -11,6 +11,7 @@ Docs: ../references/routing_tools.md.  Run `pcbtool.py <cmd> -h` for options.
            islands     starved pour areas / dead islands + fix hints  power      current vs width (IPC-2152)
            ipc2152     width calculator                               drc        kicad-cli DRC run + summary (+ style overlay)
  write     apply       spec -> board (backup, idempotent by tag)      refill     headless zone refill (kicad-cli)
+ schematic netcheck    PCB nets vs schematic (swaps separate)       schdiff    visual schematic diff between git revisions
  review    render      annotated per-layer PNGs                      consult    area render pack for the layout consultant
 Workflow: generate spec -> check -> render+LOOK -> apply -> refill -> drc -> islands -> render."""
 import json, os, sys
@@ -109,6 +110,7 @@ def main(argv=None):
     M = lambda m: import_module('pcbkit.' + m)
     table = {
         'info': lambda r: _info(r),
+        'schdiff': lambda r: M('schdiff').cli(r),
         'pads': lambda r: M('pads').cli(r),
         'ratsnest': lambda r: M('connect').cli(r),
         'capacity': lambda r: M('bus').cli(['capacity'] + r),
@@ -127,6 +129,7 @@ def main(argv=None):
         'render': lambda r: M('render').cli(r),
         'consult': lambda r: _consult(r),
         'ask': lambda r: _ask(r),
+        'netcheck': lambda r: M('netcheck').cli(r),
     }
     if cmd not in table:
         print('unknown command %r\n' % cmd + __doc__); return 2
