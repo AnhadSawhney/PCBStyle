@@ -44,3 +44,15 @@
 [ ] replicated cells identical
 [ ] teardrops on; edge clearance per variant; silk ≥0.8/0.15 not on pads
 [ ] DRC 0 errors / ERC 0 errors; sacred copper untouched
+[ ] constant width per trace, signals 0.25, no necking (`pcbtool.py check`/`lint`: 0 NECK); no new pour islands (`pcbtool.py islands --emulate`); power copper sized (`power`/`irdrop`)
+
+## W4. Asking Anhad a question (Anhad 2026-12-19: "Do not assume I have the board layout memorized")
+Routing is visual; text-only routing questions are hard for him to judge. Every question about a board area MUST come with pictures made by `tools/pcbtool.py ask` (or equivalent):
+1. Overview: whole board, dim, with the area boxed and labelled, so he knows WHERE on the board it is.
+2. Area zoom: crisp (≥40 px/mm), stacked layers + one image per relevant layer, mm grid with tick labels on all sides, scale bar, legend (layer colours, net→colour).
+3. Every coordinate, refdes and net named in the question is ANNOTATED on the picture: refs outlined + labelled, nets highlighted in distinct colours and name-labelled along their copper, coordinates as labelled crosshairs ("A (181.20, 84.60)"). If the text mentions it, the picture shows it.
+4. Options: one image per option (A/B/…) with the proposed copper overlaid in a bright colour on the same zoom; state the recommended option and why in one line.
+5. Question text: short, lead with the decision needed, name constraints (clearance, layer, via budget) in plain words; refer to the labels in the images (A, B, U34, /DI_53), not raw uuids.
+6. Before sending, LOOK at every image: labels readable, nothing important hidden, the thing asked about is obvious in under 5 seconds.
+Command: `python3 tools/pcbtool.py ask BOARD --region x0,y0,x1,y1 --question "..." --refs U34,J_MEZZ1 --nets /DI_53,~^/RE_N_ --points 'A:181.2,84.6' --option A:a.json --option B:b.json --out DIR` → overview.png, area_stack.png, area_<layer>.png, option_<X>.png, ask.md (paste-ready text + tables).
+For the layout consultant thread use `pcbtool.py consult` (render pack + context.json with the style rules).

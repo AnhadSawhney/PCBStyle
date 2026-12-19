@@ -1,6 +1,10 @@
 # tooling.md — what an agent needs to make comprehensive KiCad edits (researched Dec 2026)
 Target: Windows + KiCad 10 (his projects are KiCad 10; older ones 5–9, opened read-only for reference).
 
+## This skill's own toolkit (use first)
+`tools/pcbtool.py` — generate/check/apply/verify routing in Anhad's style without KiCad running (KiCad only for drc/refill). Full reference: routing_tools.md. Freerouting is NOT used (Anhad 2026-12-19).
+Cloud container: KiCad 10 via docker (`sudo dockerd &`; `docker pull kicad/kicad:10.0`; wrappers `/home/user/bin/kicad-cli`, `/home/user/bin/kpy` = `sudo docker run --rm -u $(id -u):$(id -g) -v /home/user:/home/user -v /tmp:/tmp -w "$PWD" kicad/kicad:10.0 kicad-cli|python3 "$@"`). pip: `shapely cairocffi numpy scipy numba pyamg`.
+
 ## Required
 | # | tool | role | install / link | status for Anhad |
 |---|---|---|---|---|
@@ -9,7 +13,7 @@ Target: Windows + KiCad 10 (his projects are KiCad 10; older ones 5–9, opened 
 | 3 | Konnect-EDA (MCP; successor of mixelpixx "Konnect") | primary agent interface: 228 tools / 21 toolsets; schematic = direct file edits, PCB = IPC API, ERC/DRC/exports via kicad-cli, Specctra/Freerouting bridge; ships Claude skills/hooks | releases: https://github.com/Orchis-ai-LLC/Konnect-EDA/releases → `konnect-pcm-v<ver>-windows.zip` → KiCad PCM "Install from File" → restart; then register the bundled `konnect.exe` in Claude/Claude Code MCP config (PCM installs it under `Documents\KiCad\10.0\3rdparty\plugins\<konnect package id>\bin\`; the old package id was `com_github_mixelpixx_konnect` — check the folder after install) | he has an older "konnect"; the repo moved (old mixelpixx/Konnect archived). UPDATE. Note: closed-source, free in beta; license key + paid for business use from 1.0 |
 | 4 | Python ≥3.11 env with `shapely cairocffi numpy scipy kicad-python kicad-skip kiutils gerbonara askiff` | runs this skill's `tools/*.py` (no KiCad needed) + file-level KiCad/gerber libs | see "Agent Python environments" below | installed (Cowork VM venv + cloud container) |
 | 5 | `kicad-python` (official IPC bindings, `kipy`) | scripted geometry the MCP lacks: compute fanout via lattices / bundle staircases from fanout.md formulas and push them as one undo-able commit | `pip install kicad-python` ; docs https://docs.kicad.org/kicad-python-main/ | installed in agent envs; only works where it can reach the running KiCad (same Windows machine) — from the Cowork VM use file edits instead |
-| 6 | Freerouting 2.x | optional leftover autorouting via DSN/SES (0-via pass first); output must be cleaned to style | https://github.com/freerouting/freerouting/releases | optional (Konnect bundles a Specctra bridge; still needs Freerouting jar/exe) |
+| 6 | Freerouting 2.x | DO NOT USE (Anhad 2026-12-19: too slow/unhelpful on constrained boards); use pcbtool route | https://github.com/freerouting/freerouting/releases | optional (Konnect bundles a Specctra bridge; still needs Freerouting jar/exe) |
 
 ## Recommended
 | tool | why | link |
