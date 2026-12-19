@@ -1,5 +1,5 @@
 # routing_tools.md — pcbtool: style-compliant routing/editing toolkit (no freerouting)
-Entry: `python3 tools/pcbtool.py <cmd> -h`. Package `tools/pcbkit/`. Pure Python (numpy shapely cairocffi numba scipy; pyamg optional for irdrop). KiCad (kicad-cli) only for `drc`/`refill`.
+Entry: `python3 tools/pcbtool.py <cmd> -h`. Package `tools/pcbkit/`. Pure Python (numpy shapely cairocffi numba scipy scikit-fmm; pyamg optional for irdrop). KiCad (kicad-cli) only for `drc`/`refill`.
 KiCad lookup: env `PCBKIT_KICAD_CLI` / `PCBKIT_KICAD_PY` → PATH → `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe` → `/home/user/bin/kicad-cli` (cloud: docker wrapper, see tooling.md).
 Board files are edited as TEXT (untouched bytes stay identical). Close the board in KiCad first (or File→Revert after), KiCad overwrites on save.
 
@@ -44,6 +44,7 @@ Spec format: `tools/pcbkit/SPEC_FORMAT.md` (paths/vias/zones/delete_uuids/setnet
 - `single-layer reachable: n/m` tells how many connections can be done with 0 new vias on the given layers. For the rest: add a layer or allow deliberate vias (`--via-cost 300`, `--via-keepout` over connectors/fine-pitch areas); Anhad wants new vias rare, together in one neat row in open space.
 - Unresolved `conflict` = true single-layer topology limit (crossing) → change pin assignment (MZ DI/SR outputs may be permuted on the MZ side only), move to another layer, or a deliberate via.
 - Router output is clean octilinear but not yet "bundled": check pitch/evenness, then straighten bundles with `bus` (pitch-preserving) where nets run together.
+- MZ-type boards: `--prefer-vias` (route via-to-via between existing cell vias) and open every signal layer; FMM geodesic heuristic is on by default (first iteration pays for the distance fields).
 - Big board: `--grid 0.1` (4× faster); fine-pitch areas `--grid 0.05 --region ...`.
 - `--zone-cost '{"GND":1.5}'` discourages slicing planes; always run `check --islands` / `islands --emulate` before apply.
 

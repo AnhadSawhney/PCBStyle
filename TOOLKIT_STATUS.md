@@ -1,6 +1,6 @@
 # pcbtool toolkit — status + handoff (2026-12-19, cloud session → local agents)
 Reference: `skill/anhad-pcb-style/references/routing_tools.md`. Entry: `python3 skill/anhad-pcb-style/tools/pcbtool.py -h`.
-Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyamg` (cairocffi needs the Cairo DLL: KiCad ships `libcairo-2.dll` in `C:\Program Files\KiCad\10.0\bin` — put that on PATH, or `pip install pycairo` which pcbkit falls back to). kicad-cli is found at the default KiCad 10 path automatically.
+Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyamg scikit-fmm` (cairocffi needs the Cairo DLL: KiCad ships `libcairo-2.dll` in `C:\Program Files\KiCad\10.0\bin` — put that on PATH, or `pip install pycairo` which pcbkit falls back to). kicad-cli is found at the default KiCad 10 path automatically.
 
 ## Verified (cloud, on copies of LEDJacket CC/MZ)
 - Board model: pad polygons match KiCad's own (pcbnew) shapes exactly (1772/1772 pads); arcs, footprint Edge.Cuts cutouts, KiCad 6–10 net formats.
@@ -20,6 +20,16 @@ Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyam
 - `via_lattice` (escape) does not yet produce a clean J_MEZZ1 north row (reports conflicts); the accepted v5 lattice is already on the MZ board.
 - qfn_spider bends corner pins toward the side end (radial); confirm with Anhad if it matters.
 - islands on stored fills: stale fills give false "starved" areas — refill first (`pcbtool refill`) or use `--emulate`.
+
+## MZ feedback round 1 (2026-12-19 07:00Z) — done in 825bd6f
+- per-target geodesic heuristic (scikit-fmm on each layer's free space, inf outside the goal's 4-connected component → pruned); `--no-geodesic` to disable. Field computed once per target (first iteration is the slow one: ~300 s for 106 targets × 4 layers at grid 0.1 on MZ; later iterations ~50 s).
+- 90° turns allowed at 4× turn cost (`--turn90`), so 1-cell 90° corridors are passable.
+- `--prefer-vias` (ratsnest/route): end connections on the existing cell through-vias instead of B.Cu-only pads → MZ /DI_+/RE_N_ on In4,In1,In3,F.Cu: 106/106 single-layer reachable (was 41/106 with pad ends on In4/In1).
+- source/goal states are the exact terminal centre cell only, already restricted to the component (reach precheck).
+## Still to merge from LEDJacket scratch/scripts (local agents; files are in the LEDJacket repo)
+- pathfinder.py: swap POOLS (driver/receiver ends classified by which pads the copper island touches; MZ-side DI/SR reassignment only), per-pool layers, polish/bundle pass. Port into pcbkit/route.py as `pools` in conns + a `polish` step.
+- pf_to_board.py (pathfinder output → spec/board) and annot_render.py (annotations) → fold into route.cli / render.ask.
+- FMM fields as float16 cache per connection (memory) and reuse across runs (npz next to the spec).
 
 ## Next (in priority order)
 1. Feedback from CC and MZ routing threads → fix/extend.
