@@ -78,7 +78,7 @@ def clusters(B, net, zones=True):
     return out
 
 
-def ratsnest(B, nets=None, regex=None, zones=True, skip_zone_nets=False):
+def ratsnest(B, nets=None, regex=None, zones=True, skip_zone_nets=False, prefer_vias=False):
     rx = re.compile(regex) if regex else None
     todo = sorted(nets) if nets else sorted(B.nets)
     out = []
@@ -92,16 +92,18 @@ def ratsnest(B, nets=None, regex=None, zones=True, skip_zone_nets=False):
         n = len(cs)
         def dpair(i, j):
             best = None
+            def pen(c, a):  # prefer existing through-vias of a cluster as route ends (route via-to-via)
+                return 1000.0 if prefer_vias and a['kind'] != 'via' and any(x['kind'] == 'via' for x in c['anchors']) else 0.0
             for a in cs[i]['anchors']:
                 for b in cs[j]['anchors']:
-                    d = math.hypot(a['at'][0] - b['at'][0], a['at'][1] - b['at'][1])
+                    d = math.hypot(a['at'][0] - b['at'][0], a['at'][1] - b['at'][1]) + pen(cs[i], a) + pen(cs[j], b)
                     if best is None or d < best[0]: best = (d, a, b)
             return best
         inT = [False] * n; inT[0] = True
         best = {j: dpair(0, j) for j in range(1, n)}; src = {j: 0 for j in range(1, n)}
         for _ in range(n - 1):
             j = min(best, key=lambda k: best[k][0]); d, a, b = best.pop(j); inT[j] = True
-            out.append({'net': net, 'a': a, 'b': b, 'dist': round(d, 3)})
+            out.append({'net': net, 'a': a, 'b': b, 'dist': round(math.hypot(a['at'][0] - b['at'][0], a['at'][1] - b['at'][1]), 3)})
             for k in list(best):
                 c = dpair(j, k)
                 if c[0] < best[k][0]: best[k] = c
@@ -119,9 +121,10 @@ def cli(argv):
     ap.add_argument('board'); ap.add_argument('--nets', help='regex of nets'); ap.add_argument('--json')
     ap.add_argument('--no-zones', action='store_true', help='ignore zone fills for connectivity')
     ap.add_argument('--skip-zone-nets', action='store_true', help='skip nets that have zones (power/GND)')
+    ap.add_argument('--prefer-vias', action='store_true', help='end connections on existing through-vias of a cluster instead of its pads')
     a = ap.parse_args(argv)
     B = Board.load(a.board)
-    R = ratsnest(B, regex=a.nets, zones=not a.no_zones, skip_zone_nets=a.skip_zone_nets)
+    R = ratsnest(B, regex=a.nets, zones=not a.no_zones, skip_zone_nets=a.skip_zone_nets, prefer_vias=a.prefer_vias)
     for r in R:
         print('%-28s %7.2f mm  %s  ->  %s' % (r['net'], r['dist'], _anchor_str(r['a']), _anchor_str(r['b'])))
     print('connections', len(R), 'nets', len({r['net'] for r in R}))

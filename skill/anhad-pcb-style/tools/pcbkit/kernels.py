@@ -6,8 +6,16 @@ import numpy as np, numba as nb, heapq
 DX = np.array([1, 1, 0, -1, -1, -1, 0, 1], np.int64)
 DY = np.array([0, 1, 1, 1, 0, -1, -1, -1], np.int64)
 
+@nb.njit(cache=True, inline='always')
+def _h(hf, use_hf, l, i, j, gi, gj, hw):
+    if use_hf:
+        return hw * hf[l, j, i]
+    dx = abs(gi - i); dy = abs(gj - j)
+    return hw * (max(dx, dy) + 0.41421356 * min(dx, dy))
+
+
 @nb.njit(cache=True)
-def search(blk, base, occ, pres, lmul, srcs, scost, goaldir, gi, gj, turn, maxexp, G, P, touched, hw, vsite, vcost, voffs):
+def search(blk, base, occ, pres, lmul, srcs, scost, goaldir, gi, gj, turn, maxexp, G, P, touched, hw, vsite, vcost, voffs, hf, use_hf, turn90):
     L, NY, NX = blk.shape
     nt = 0
     heap = [(0.0, 0.0, np.int64(0))]; heap.pop()
@@ -19,7 +27,7 @@ def search(blk, base, occ, pres, lmul, srcs, scost, goaldir, gi, gj, turn, maxex
             if G[idx] > 1e29: touched[nt] = idx; nt += 1
             G[idx] = g0; P[idx] = -1 - s
             dx = abs(gi - i); dy = abs(gj - j)
-            heapq.heappush(heap, (g0 + hw * (max(dx, dy) + 0.41421356 * min(dx, dy)), g0, np.int64(idx)))
+            heapq.heappush(heap, (g0 + _h(hf, use_hf, l, i, j, gi, gj, hw), g0, np.int64(idx)))
     n = 0; found = -1
     while len(heap) > 0:
         f, g, idx = heapq.heappop(heap)
@@ -29,7 +37,8 @@ def search(blk, base, occ, pres, lmul, srcs, scost, goaldir, gi, gj, turn, maxex
             found = idx; break
         n += 1
         if n > maxexp or nt > touched.shape[0] - 8: break
-        for dd in (0, 1, -1):
+        for dd in (0, 1, -1, 2, -2):
+            if (dd == 2 or dd == -2) and turn90 <= 0: continue
             nd = (d + dd) % 8
             ni = i + DX[nd]; nj = j + DY[nd]
             if ni < 0 or nj < 0 or ni >= NX or nj >= NY: continue
@@ -37,13 +46,14 @@ def search(blk, base, occ, pres, lmul, srcs, scost, goaldir, gi, gj, turn, maxex
             if nd % 2 == 1 and (blk[l, j, ni] or blk[l, nj, i]): continue
             c = base[l, nj, ni] * (1.0 + pres * occ[l, nj, ni]) * lmul[l]
             step = (1.41421356 if nd % 2 == 1 else 1.0) * c
-            if dd != 0: step += turn
+            if dd == 1 or dd == -1: step += turn
+            elif dd != 0: step += turn90
             ng = g + step; nidx = ((l * NY + nj) * NX + ni) * 8 + nd
             if ng < G[nidx]:
                 if G[nidx] > 1e29: touched[nt] = nidx; nt += 1
                 G[nidx] = ng; P[nidx] = idx
-                dx = abs(gi - ni); dy = abs(gj - nj)
-                heapq.heappush(heap, (ng + hw * (max(dx, dy) + 0.41421356 * min(dx, dy)), ng, np.int64(nidx)))
+                hh = _h(hf, use_hf, l, ni, nj, gi, gj, hw)
+                if hh < 1e20: heapq.heappush(heap, (ng + hh, ng, np.int64(nidx)))
         if vcost > 0 and vsite[j, i]:
             vo = 0.0
             for l2 in range(L):
@@ -58,8 +68,8 @@ def search(blk, base, occ, pres, lmul, srcs, scost, goaldir, gi, gj, turn, maxex
                 if ng < G[nidx]:
                     if G[nidx] > 1e29: touched[nt] = nidx; nt += 1
                     G[nidx] = ng; P[nidx] = idx
-                    dx = abs(gi - i); dy = abs(gj - j)
-                    heapq.heappush(heap, (ng + hw * (max(dx, dy) + 0.41421356 * min(dx, dy)), ng, np.int64(nidx)))
+                    hh = _h(hf, use_hf, l2, i, j, gi, gj, hw)
+                    if hh < 1e20: heapq.heappush(heap, (ng + hh, ng, np.int64(nidx)))
     out = np.empty((0, 4), np.int64); cost = 0.0; si = -1
     if found >= 0:
         cost = G[found]

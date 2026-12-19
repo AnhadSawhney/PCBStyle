@@ -204,8 +204,9 @@ def _cells_to_runs(path, Gd, LAY):
 
 def route(B, conns, layers, width=0.25, clear=0.15, edge=0.5, grid=0.05, turn=4.0, via_cost=0.0, via=(0.6, 0.3),
           iters=40, budget=600, region=None, margin=4.0, keepout=None, via_keepout=(), zone_cost=None, zone_block=(),
-          pres0=0.5, pres_cap=30.0, hfac=0.3, maxexp=6_000_000, tag='route', verbose=True, hug=0.0):
+          pres0=0.5, pres_cap=30.0, hfac=0.3, geodesic=True, turn90=None, maxexp=6_000_000, tag='route', verbose=True, hug=0.0):
     T0 = time.time()
+    turn90 = 4.0 * turn if turn90 is None else turn90
     log = (lambda *a: print(*a, flush=True)) if verbose else (lambda *a: None)
     LAY = list(layers.keys()); lmul = np.array([float(layers[k]) for k in LAY], np.float32)
     if region is None:  # whole board: a cropped window silently cuts lanes along the board edge
@@ -293,6 +294,29 @@ def route(B, conns, layers, width=0.25, clear=0.15, edge=0.5, grid=0.05, turn=4.
     gdir = np.zeros((L_, NY, NX), np.uint8)
     routes = {}  # k -> (cells (n,3), vias (m,2), cost)
 
+    dummy_hf = np.zeros((1, 1, 1), np.float32)
+    fields = {}
+
+    def _field(k, tb):
+        """per-target geodesic distance (cells) on each layer's free space (FMM); inf outside the goal's component."""
+        key = tb.ci
+        if key in fields: return fields[key]
+        import skfmm
+        hf = np.full((L_, NY, NX), np.float32(1e30), np.float32)
+        gi_, gj_ = tb.ci
+        for li in range(L_):
+            if not (0 <= gi_ < NX and 0 <= gj_ < NY): continue
+            c = comp[li][gj_, gi_]
+            if not c: continue
+            m = comp[li] == c
+            phi = np.ones((NY, NX)); phi[gj_, gi_] = -1
+            d = skfmm.distance(np.ma.MaskedArray(phi, ~m), dx=1.0)
+            dd = np.ma.filled(d, 1e30).astype(np.float32); dd[~m] = 1e30
+            hf[li] = np.maximum(dd - 1.0, 0)  # admissible: fmm distance is from the zero contour
+        if len(fields) > 64: fields.clear()
+        fields[key] = hf
+        return hf
+
     def search_one(k, pres, hwmul=1.0, mexp=maxexp):
         ta, tb = terms[k]
         srcs, scost, goals = [], [], []
@@ -317,8 +341,9 @@ def route(B, conns, layers, width=0.25, clear=0.15, edge=0.5, grid=0.05, turn=4.
         s_arr = np.array([s for s in srcs if 0 <= s[1] < NX and 0 <= s[2] < NY], np.int64)
         sc_arr = np.array([scost[q] for q, s in enumerate(srcs) if 0 <= s[1] < NX and 0 <= s[2] < NY], np.float64)
         gi, gj = tb.ci
+        hf, use_hf = (_field(k, tb), True) if (geodesic and via_cost <= 0) else (dummy_hf, False)
         path, cost, si, n = K.search(blk, base + hist, occ, np.float32(pres), lmul, s_arr, sc_arr, gdir, gi, gj, float(turn), mexp,
-                                     Gbuf, Pbuf, touched, 1.0 * hwmul, vsite, float(via_cost), voffs_chk)
+                                     Gbuf, Pbuf, touched, 1.0 * hwmul, vsite, float(via_cost), voffs_chk, hf, use_hf, float(turn90))
         for (li, j, i) in saved: blk[li, j, i] = 1
         for (l, i, j) in sv: gdir[l, j, i] = 0
         if len(path) == 0:
@@ -441,6 +466,9 @@ def cli(argv):
     ap.add_argument('--via-keepout', help='json [[x0,y0,x1,y1],..]')
     ap.add_argument('--zone-cost', help='json {net: mult}, e.g. {"GND":1.5} to avoid splitting planes')
     ap.add_argument('--hug', type=float, default=0.0, help='0..0.5 preference for running alongside obstacles')
+    ap.add_argument('--prefer-vias', action='store_true', help='route via-to-via: end on existing through-vias of each cluster, not its pads')
+    ap.add_argument('--no-geodesic', action='store_true', help='octile A* heuristic instead of per-target FMM distance field')
+    ap.add_argument('--turn90', type=float, help='cost of a 90° turn (default 4×turn; allows passing 1-cell 90° corridors)')
     ap.add_argument('--tag', default='route'); ap.add_argument('--out', required=True, help='spec json')
     ap.add_argument('--report'); ap.add_argument('--png', help='annotated render of the result')
     a = ap.parse_args(argv)
@@ -452,13 +480,13 @@ def cli(argv):
                 if c[e].get('kind') == 'pad' and c[e].get('ref'):
                     r, n = c[e]['ref'].rsplit('.', 1); c[e]['pad'] = B.pad(r, n)
     else:
-        conns = connect.ratsnest(B, regex=a.nets)
+        conns = connect.ratsnest(B, regex=a.nets, prefer_vias=a.prefer_vias)
     print('connections', len(conns))
     if not conns: return 0
     res = route(B, conns, _parse_layers(a.layers), a.width, a.clear, a.edge, a.grid, a.turn, a.via_cost, iters=a.iters, budget=a.budget,
                 region=[float(v) for v in a.region.split(',')] if a.region else None,
                 keepout=_js(a.keepout), via_keepout=_js(a.via_keepout) or (),
-                zone_cost=_js(a.zone_cost), tag=a.tag, hug=a.hug)
+                zone_cost=_js(a.zone_cost), tag=a.tag, hug=a.hug, geodesic=not a.no_geodesic, turn90=a.turn90)
     json.dump(res['spec'], open(a.out, 'w'), indent=0)
     if a.report: json.dump(res['report'], open(a.report, 'w'), indent=1)
     for r in res['report']:
