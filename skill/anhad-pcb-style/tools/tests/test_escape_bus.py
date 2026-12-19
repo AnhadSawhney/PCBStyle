@@ -3,7 +3,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pcbkit import board, pads, escape, bus
 
-FX = '/tmp/fx'
+FX = os.environ.get('PCBKIT_FX', '/tmp/fx')
 MZ = os.path.join(FX, 'CentralControllerMezzanine.kicad_pcb')
 CC = os.path.join(FX, 'CentralController.kicad_pcb')
 need_fx = pytest.mark.skipif(not (os.path.exists(MZ) and os.path.exists(CC)), reason='fixtures missing')

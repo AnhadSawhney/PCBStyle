@@ -29,10 +29,13 @@ Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyam
 - 90° turns allowed at 4× turn cost (`--turn90`), so 1-cell 90° corridors are passable.
 - `--prefer-vias` (ratsnest/route): end connections on the existing cell through-vias instead of B.Cu-only pads → MZ /DI_+/RE_N_ on In4,In1,In3,F.Cu: 106/106 single-layer reachable (was 41/106 with pad ends on In4/In1).
 - source/goal states are the exact terminal centre cell only, already restricted to the component (reach precheck).
-## Still to merge from LEDJacket scratch/scripts (local agents; files are in the LEDJacket repo)
-- pathfinder.py: swap POOLS (driver/receiver ends classified by which pads the copper island touches; MZ-side DI/SR reassignment only), per-pool layers, polish/bundle pass. Port into pcbkit/route.py as `pools` in conns + a `polish` step.
-- pf_to_board.py (pathfinder output → spec/board) and annot_render.py (annotations) → fold into route.cli / render.ask.
-- FMM fields as float16 cache per connection (memory) and reuse across runs (npz next to the spec).
+## Merged from LEDJacket scratch/scripts (local, 2026-12-19)
+- bridge_route.py → `route --bridge` (with `--via-cost`): per connection, cheapest all-layer-clear via site from geodesic distances of both ends over all layer pairs, used only if no single layer joins the ends or it saves > via_cost; both legs then route single-layer in the same negotiation (via emitted only if both legs succeed). Per-connection `via_cost`/`bridge`/`layers` in `--conns`. Multi-seed ends: `a`/`b` may be lists (`--any-anchor` uses each ratsnest cluster's 12 nearest anchors). Group follow: `group` + `--follow k,D[,pitch]` (+ `--follow-nets`).
+- pathfinder.py → `route --pools/--protect` (pin/output swap pools, source clash negotiated with history, receiver island renamed via padnet/setnet = pf_to_board), `--polish N --polish-hug --polish-turn --polish-free-src`. FMM fields cached as float16.
+- annot_render.py → `render --netlabels` / `route --png` (net labels on spec paths; spec now drawn on every layer of a `--stack` render).
+- Fixes found while testing on CC: a free track END as a route terminal was trapped inside its own track's clearance halo (route failed); terminals now open their own net's halo within 1 mm. Windows: pcbtool forces UTF-8 stdout; undoes MSYS path mangling of `/NET` args.
+- Verified (Windows, KiCad 10 fixtures = CC/MZ checkpoint 20261218_0143_start): 47 tests pass (`PCBKIT_FX=<dir> py -3.12 -m pytest -q skill/anhad-pcb-style/tools/tests`), incl. new `test_route_ext.py` (synthetic boards: bridge, per-conn via cost, multi-seed, pool swap+rename+apply, protect, follow tight/pitch-preserving, polish). CC demo: `route --nets '^(/IMU_RS485_D[EI]|Net-.RN2)' --layers F.Cu,In3.Cu,In4.Cu:1.2 --via-cost 300 --bridge --any-anchor --grid 0.1` → 4/4 nets (6 legs) routed in 14 s, 2 bridge vias + 1 search via, `check` 0 errors.
+- Not done: via-site planner that lines a group's new vias up in one row (bridge picks per connection, keeps spacing only); FMM npz reuse across runs; pools not yet tried on the real MZ DI/SR set.
 
 ## MZ full negotiation (cloud, 07:20Z, before the cache fix)
 `route --nets '^/(DI|RE_N)_' --prefer-vias --layers In4.Cu,In1.Cu:1.1,In3.Cu:1.2,F.Cu:1.5 --grid 0.1`: 92/106 find paths, 14 fail, ~90 still overlap after 2 iterations (it0 303 s, it1 358 s: the FMM cache was thrashing at 64 entries, now 160). Negotiation alone does not untangle MZ: plan lanes/bundles first (capacity + bus, or bridge_route group-follow), then route joins per region with --region to keep iterations fast.
@@ -44,5 +47,5 @@ Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyam
 
 ## Next (in priority order)
 1. Feedback from CC and MZ routing threads → fix/extend.
-2. Router: pin-swap pools; bundle post-pass (re-route each net with neighbours fixed, prefer constant offset to neighbour = even spacing); via-site planner that puts all new vias of a group in one neat row.
+2. Router: run pools on the MZ DI/SR set; via-site planner that puts all new vias of a group in one neat row; even spacing between lanes when room exists (R12).
 3. escape.via_lattice: inward+outward split so 80-pin dual-row connectors fully escape.

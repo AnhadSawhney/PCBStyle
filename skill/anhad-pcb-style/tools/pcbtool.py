@@ -101,8 +101,28 @@ def _ask(argv):
     print('\n'.join(files)); return 0
 
 
+def _unmangle(argv):
+    """Git Bash (MSYS) rewrites args that start with '/' into Windows paths ('/RE_N_22' -> 'C:/Program Files/Git/RE_N_22').
+    Undo that for anything under the MSYS root that is not an existing file (net names, regexes)."""
+    if os.name != 'nt': return argv
+    roots = [r for r in (os.environ.get('EXEPATH'), os.environ.get('MSYSTEM_PREFIX') and os.path.dirname(os.environ['MSYSTEM_PREFIX']),
+                         r'C:/Program Files/Git') if r]
+    roots = sorted({os.path.normpath(r).replace('\\', '/').rstrip('/') + '/' for r in roots}, key=len, reverse=True)
+    out = []
+    for a in argv:
+        b = a.replace('\\', '/')
+        for r in roots:
+            if b.lower().startswith(r.lower()) and not os.path.exists(a):
+                a = '/' + b[len(r):]; break
+        out.append(a)
+    return out
+
+
 def main(argv=None):
-    argv = list(sys.argv[1:] if argv is None else argv)
+    argv = _unmangle(list(sys.argv[1:] if argv is None else argv))
+    for st in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252: reports use ≤ ° × etc.
+        try: st.reconfigure(encoding='utf-8', errors='replace')
+        except Exception: pass
     if not argv or argv[0] in ('-h', '--help', 'help'):
         print(__doc__); return 0
     cmd, rest = argv[0], argv[1:]

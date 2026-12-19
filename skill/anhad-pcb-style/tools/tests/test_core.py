@@ -1,10 +1,11 @@
 """Core toolkit tests: board model, apply (backup/idempotent/tag), check (NECK/ANGLE/CLEARANCE), ratsnest, router."""
 import json, os, shutil, sys
 import pytest
+FX = os.environ.get('PCBKIT_FX', '/tmp/fx')
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pcbkit import board, edit, check, connect, route
 
-CC = '/tmp/fx/CentralController.kicad_pcb'
+CC = os.path.join(FX, 'CentralController.kicad_pcb')
 need = pytest.mark.skipif(not os.path.exists(CC), reason='fixture missing')
 
 

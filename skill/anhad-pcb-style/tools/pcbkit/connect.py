@@ -97,17 +97,56 @@ def ratsnest(B, nets=None, regex=None, zones=True, skip_zone_nets=False, prefer_
             for a in cs[i]['anchors']:
                 for b in cs[j]['anchors']:
                     d = math.hypot(a['at'][0] - b['at'][0], a['at'][1] - b['at'][1]) + pen(cs[i], a) + pen(cs[j], b)
-                    if best is None or d < best[0]: best = (d, a, b)
+                    if best is None or d < best[0]: best = (d, a, b, i, j)
             return best
         inT = [False] * n; inT[0] = True
         best = {j: dpair(0, j) for j in range(1, n)}; src = {j: 0 for j in range(1, n)}
         for _ in range(n - 1):
-            j = min(best, key=lambda k: best[k][0]); d, a, b = best.pop(j); inT[j] = True
-            out.append({'net': net, 'a': a, 'b': b, 'dist': round(math.hypot(a['at'][0] - b['at'][0], a['at'][1] - b['at'][1]), 3)})
+            j = min(best, key=lambda k: best[k][0]); d, a, b, ci, cj = best.pop(j); inT[j] = True
+            def near(c, p, n=12):  # the cluster's anchors closest to the other end: alternative (multi-seed) ends
+                return sorted(c['anchors'], key=lambda x: math.hypot(x['at'][0] - p[0], x['at'][1] - p[1]))[:n]
+            out.append({'net': net, 'a': a, 'b': b, 'dist': round(math.hypot(a['at'][0] - b['at'][0], a['at'][1] - b['at'][1]), 3),
+                        'a_all': near(cs[ci], b['at']), 'b_all': near(cs[cj], a['at'])})
             for k in list(best):
                 c = dpair(j, k)
                 if c[0] < best[k][0]: best[k] = c
     return out
+
+
+def anchor_at(B, s, layers=None):
+    """Resolve an anchor spec to a router anchor {at, layers, kind, ref, net(, pad, d)}.
+    s: anchor dict (pad re-attached from 'ref' if needed) | [x, y] (via, else pad, else track end at that point) | 'REF.PAD'.
+    layers: optional restriction of the anchor's layers (e.g. a via used from one layer only)."""
+    def lim(a):
+        if layers: a = dict(a, layers=[l for l in a['layers'] if l in layers])
+        return a
+    if isinstance(s, dict):
+        a = dict(s); a['at'] = tuple(a['at'])
+        if a.get('kind') == 'pad' and a.get('ref') and a.get('pad') is None:
+            r, n = a['ref'].rsplit('.', 1); a['pad'] = B.pad(r, n)
+        if 'net' not in a:
+            if a.get('pad') is not None: a['net'] = a['pad']['net']
+            else:
+                v = [v for v in B.vias if math.hypot(v['at'][0] - a['at'][0], v['at'][1] - a['at'][1]) < 0.01]
+                a['net'] = v[0]['net'] if v else None
+        return lim(a)
+    if isinstance(s, str):
+        r, n = s.rsplit('.', 1); p = B.pad(r, n)
+        if p is None: raise ValueError('no pad %s' % s)
+        return lim({'at': (p['x'], p['y']), 'layers': p['layers'], 'kind': 'pad', 'ref': s, 'pad': p, 'net': p['net']})
+    x, y = float(s[0]), float(s[1])
+    for v in B.vias:
+        if math.hypot(v['at'][0] - x, v['at'][1] - y) < 0.01:
+            return lim({'at': tuple(v['at']), 'layers': v['layers'], 'kind': 'via', 'ref': v['uuid'], 'd': v['d'], 'net': v['net']})
+    P = Point(x, y)
+    for p in B.pads:
+        if abs(p['x'] - x) < 3 and abs(p['y'] - y) < 3 and p.get('poly') and Polygon(p['poly']).buffer(1e-3).contains(P):
+            return lim({'at': (p['x'], p['y']), 'layers': p['layers'], 'kind': 'pad', 'ref': '%s.%s' % (p['ref'], p['num']), 'pad': p, 'net': p['net']})
+    for t in B.tracks:
+        for q in (t['a'], t['b']):
+            if math.hypot(q[0] - x, q[1] - y) < 0.01:
+                return lim({'at': tuple(q), 'layers': [t['layer']], 'kind': 'track_end', 'ref': t['uuid'], 'w': t['w'], 'net': t['net']})
+    raise ValueError('nothing to connect to at (%.3f, %.3f)' % (x, y))
 
 
 def _anchor_str(a):
@@ -130,5 +169,6 @@ def cli(argv):
     print('connections', len(R), 'nets', len({r['net'] for r in R}))
     if a.json:
         def clean(x): return {k: v for k, v in x.items() if k != 'pad'}
-        json.dump([{'net': r['net'], 'dist': r['dist'], 'a': clean(r['a']), 'b': clean(r['b'])} for r in R], open(a.json, 'w'), indent=1)
+        json.dump([{'net': r['net'], 'dist': r['dist'], 'a': clean(r['a']), 'b': clean(r['b']),
+                    'a_all': [clean(x) for x in r['a_all']], 'b_all': [clean(x) for x in r['b_all']]} for r in R], open(a.json, 'w'), indent=1)
     return 0

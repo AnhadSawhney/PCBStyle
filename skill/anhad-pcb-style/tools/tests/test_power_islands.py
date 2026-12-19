@@ -64,7 +64,7 @@ def test_check_power_tiny(tiny):
     assert f and f[0]['status'] == 'FAIL' and f[0]['tracks']['min_w'] == 0.25
     assert power.stackup_copper(tiny)['B.Cu'] == 0.07
 
-FX = '/tmp/fx/CentralController.kicad_pcb'
+FX = os.path.join(os.environ.get('PCBKIT_FX', '/tmp/fx'), 'CentralController.kicad_pcb')
 @pytest.mark.skipif(not os.path.exists(FX), reason='fixture missing')
 def test_fixture_runs():
     B = board.load(FX)

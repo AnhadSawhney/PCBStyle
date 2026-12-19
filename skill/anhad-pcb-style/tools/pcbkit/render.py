@@ -30,7 +30,7 @@ def _poly(ctx, pts):
     ctx.close_path()
 
 
-def _layer_panel(ctx, B, layer, region, pxmm, color, highlight, spec, marks, title, W, H):
+def _layer_panel(ctx, B, layer, region, pxmm, color, highlight, spec, marks, title, W, H, netlabels=False):
     x0, y0, x1, y1 = region
     ctx.save()
     ctx.rectangle(0, 0, W, H); ctx.clip()
@@ -111,6 +111,17 @@ def _layer_panel(ctx, B, layer, region, pxmm, color, highlight, spec, marks, tit
                 mx, my = (t['a'][0] + t['b'][0]) / 2, (t['a'][1] + t['b'][1]) / 2
                 if x0 <= mx <= x1 and y0 <= my <= y1:
                     seen.add(t['net']); ctx.set_source_rgb(1, 1, 1); ctx.move_to(sx(mx) + 4, sy(my) - 4); ctx.show_text(t['net'])
+    # spec net labels (one per net per layer, at the middle of its longest segment)
+    if netlabels and spec:
+        ctx.set_font_size(12); seen = set()
+        for pa in spec.get('paths', []):
+            if pa['layer'] != layer or pa['net'] in seen or len(pa['pts']) < 2: continue
+            segs = list(zip(pa['pts'], pa['pts'][1:])); a_, b_ = max(segs, key=lambda s_: math.hypot(s_[1][0] - s_[0][0], s_[1][1] - s_[0][1]))
+            mx, my = (a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2
+            if not (x0 <= mx <= x1 and y0 <= my <= y1): continue
+            seen.add(pa['net']); txt = pa['net'].lstrip('/'); e = ctx.text_extents(txt)
+            ctx.set_source_rgba(0, 0, 0, 0.7); ctx.rectangle(sx(mx) + 2, sy(my) - e[3] - 6, e[2] + 4, e[3] + 5); ctx.fill()
+            ctx.set_source_rgb(0.6, 1, 0.65); ctx.move_to(sx(mx) + 4, sy(my) - 4); ctx.show_text(txt)
     # marks
     for m in marks or []:
         mx, my = m['at']
@@ -134,7 +145,7 @@ def _layer_panel(ctx, B, layer, region, pxmm, color, highlight, spec, marks, tit
     ctx.restore()
 
 
-def render(B, out_png, layers=None, region=None, pxmm=None, highlight_nets=None, spec=None, marks=None, title=None, stack=False, maxpx=3000):
+def render(B, out_png, layers=None, region=None, pxmm=None, highlight_nets=None, spec=None, marks=None, title=None, stack=False, maxpx=3000, netlabels=False):
     """Render copper layers. layers None -> all copper, one panel per layer (stacked vertically). stack=True -> one overlaid image.
     region=[x0,y0,x1,y1] mm; marks=[{'at':[x,y],'text':..,'color':'red'}]; spec = pcbkit spec dict drawn bright on top."""
     layers = list(layers) if layers else list(B.cu)
@@ -152,10 +163,10 @@ def render(B, out_png, layers=None, region=None, pxmm=None, highlight_nets=None,
         tmp = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
         for i, l in enumerate(reversed(layers)):
             t = cairo.Context(tmp)
-            _layer_panel(t, B, l, region, pxmm, COL.get(l, (.8, .8, .8)), highlight_nets, spec if i == len(layers) - 1 else None,
-                         marks if i == len(layers) - 1 else None, '\0nolegend', W, H) if i == 0 else \
-                _layer_panel_overlay(t, B, l, region, pxmm, COL.get(l, (.8, .8, .8)), highlight_nets, spec if i == len(layers) - 1 else None,
-                                     marks if i == len(layers) - 1 else None, '\0nolegend', W, H)
+            _layer_panel(t, B, l, region, pxmm, COL.get(l, (.8, .8, .8)), highlight_nets, spec,
+                         marks if i == len(layers) - 1 else None, '\0nolegend', W, H, netlabels) if i == 0 else \
+                _layer_panel_overlay(t, B, l, region, pxmm, COL.get(l, (.8, .8, .8)), highlight_nets, spec,
+                                     marks if i == len(layers) - 1 else None, '\0nolegend', W, H, netlabels)
         ctx.set_source_surface(tmp, 0, 0); ctx.paint()
         ctx.set_font_size(14); y = H - 16
         if title: ctx.set_source_rgb(1, 1, 1); ctx.move_to(8, 20); ctx.show_text(title)
@@ -164,7 +175,7 @@ def render(B, out_png, layers=None, region=None, pxmm=None, highlight_nets=None,
     else:
         for i, l in enumerate(layers):
             ctx.save(); ctx.translate(0, i * H)
-            _layer_panel(ctx, B, l, region, pxmm, COL.get(l, (.8, .8, .8)), highlight_nets, spec, marks, title, W, H)
+            _layer_panel(ctx, B, l, region, pxmm, COL.get(l, (.8, .8, .8)), highlight_nets, spec, marks, title, W, H, netlabels)
             ctx.restore()
     os.makedirs(os.path.dirname(os.path.abspath(out_png)), exist_ok=True)
     surf.write_to_png(out_png)
@@ -206,6 +217,7 @@ def cli(argv=None):
     ap.add_argument('--stack', action='store_true'); ap.add_argument('--nets', help='comma list of nets to highlight')
     ap.add_argument('--spec'); ap.add_argument('--marks', help='json file: list of marks'); ap.add_argument('--title')
     ap.add_argument('--drc', help='drc json report: mark violations'); ap.add_argument('--pxmm', type=float)
+    ap.add_argument('--netlabels', action='store_true', help='label each spec path with its net')
     a = ap.parse_args(argv)
     B = board.load(a.board)
     kw = dict(layers=a.layers.split(',') if a.layers else None, region=[float(x) for x in a.region.split(',')] if a.region else None,
@@ -214,7 +226,7 @@ def cli(argv=None):
         render_drc(B, json.load(open(a.drc)), a.out, **kw)
     else:
         render(B, a.out, stack=a.stack, highlight_nets=a.nets.split(',') if a.nets else None,
-               spec=json.load(open(a.spec)) if a.spec else None, marks=json.load(open(a.marks)) if a.marks else None, **kw)
+               spec=json.load(open(a.spec)) if a.spec else None, marks=json.load(open(a.marks)) if a.marks else None, netlabels=a.netlabels, **kw)
     print(a.out); return 0
 
 

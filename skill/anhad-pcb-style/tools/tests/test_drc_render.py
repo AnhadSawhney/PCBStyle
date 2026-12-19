@@ -2,7 +2,7 @@ import os, sys, json, shutil, pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from pcbkit import board, drc, render, kicad
 
-FX = '/tmp/fx'
+FX = os.environ.get('PCBKIT_FX', '/tmp/fx')
 MZ = f'{FX}/CentralControllerMezzanine.kicad_pcb'
 CC = f'{FX}/CentralController.kicad_pcb'
 OVERLAY = os.path.join(os.path.dirname(__file__), '..', '..', 'templates', 'anhad_style.kicad_dru')
