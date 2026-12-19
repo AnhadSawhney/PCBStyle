@@ -34,6 +34,9 @@ Windows local: `py -3.12 -m pip install shapely cairocffi numpy scipy numba pyam
 - pf_to_board.py (pathfinder output → spec/board) and annot_render.py (annotations) → fold into route.cli / render.ask.
 - FMM fields as float16 cache per connection (memory) and reuse across runs (npz next to the spec).
 
+## MZ full negotiation (cloud, 07:20Z, before the cache fix)
+`route --nets '^/(DI|RE_N)_' --prefer-vias --layers In4.Cu,In1.Cu:1.1,In3.Cu:1.2,F.Cu:1.5 --grid 0.1`: 92/106 find paths, 14 fail, ~90 still overlap after 2 iterations (it0 303 s, it1 358 s: the FMM cache was thrashing at 64 entries, now 160). Negotiation alone does not untangle MZ: plan lanes/bundles first (capacity + bus, or bridge_route group-follow), then route joins per region with --region to keep iterations fast.
+
 ## CC feedback round 1 (07:17Z)
 - done: `islands --baseline BOARD|json` (NEW/FIXED delta; output sorted by area), `apply` honours spec `newnets` (creates nets missing from the board, e.g. /JTAG_TCK; old-format net tables get new codes), irdrop repro above.
 - route targets: pcbkit anchors always carry `layers` and the router only starts/ends on the terminal's own layers (pad layers, via span, track-end layer), so a bare (x,y) target cannot land on a wrong layer. Keep it that way when porting bridge_route.py.
