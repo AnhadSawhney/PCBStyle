@@ -6,6 +6,7 @@ PURPOSE: authoritative, measured spec of Anhad Sawhney's hand PCB layout/routing
 1. `skill/anhad-pcb-style/SKILL.md` — hard rules R1–R10, defaults table, style signature
 2. `skill/anhad-pcb-style/references/layout_routing.md` — full numeric rules
 3. `skill/anhad-pcb-style/references/fanout.md` — escape/via formulas
+3b. `skill/anhad-pcb-style/references/zones_vias_placement.md` — zones, islands, pad attachment, stitching, via arrays, placement rows + rounded-zone rules (KiCad fillet + min width; verified fill behaviour)
 4. `skill/anhad-pcb-style/references/drc_overlay.md` + `templates/` — rules/netclasses to apply
 5. `skill/anhad-pcb-style/references/schematic.md` — when schematics are involved
 6. `skill/anhad-pcb-style/references/workflow.md` — procedure + acceptance checklist (mandatory)

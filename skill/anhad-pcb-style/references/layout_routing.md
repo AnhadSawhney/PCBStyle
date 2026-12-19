@@ -47,7 +47,7 @@ FORMAT: rule-id | rule | numbers | evidence (board: metric). Numbers are measure
 - A8 | Same-net parallel duplicates allowed for current (two tracks + zone) but prefer a zone.
 - A9 | Keep bus order = pin order (pin-swap at schematic level to untangle, never cross a bundle with itself). On FPGAs/MCUs with free pins, do schematic pin-swaps first (synchronise netlist), then route.
 
-## 5. Copper pours / zones
+## 5. Copper pours / zones  (full detail + NEW corner rules ZR1–ZR8: zones_vias_placement.md)
 - Z1 | pour GND on both outer layers of 2L boards; inner plane GND on multilayer (In2 on 6L latest). Every free area filled.
 - Z2 | pad connection SOLID ("yes"): CC 151/167 zones, all zones on TriangleNode/Tetris/Basilisk/BB. Thermal reliefs only for hand-soldered THT on thick planes.
 - Z3 | zone clearance 0.15 (latest/Tetris), 0.2 (BB 2021, 1.6 mm), HV 0.4–0.5. Min width 0.15 (latest) / 0.25 (2021–2025). Island removal: remove.

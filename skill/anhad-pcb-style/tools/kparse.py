@@ -187,6 +187,7 @@ def load_board(path):
                       'thermal_bridge': val(fill, 'thermal_bridge_width', cast=float) if fill else None,
                       'island_removal': val(fill, 'island_removal_mode') if fill else None,
                       'smoothing': val(fill, 'smoothing') if fill else None,
+                      'radius': val(fill, 'radius', cast=float) if fill else None,
                       'keepout': kid(z, 'keepout') is not None, 'teardrop': kid(z, 'attr') is not None,
                       'hatch_fill': (val(fill, 'mode') == 'hatch') if fill else False,
                       'name': val(z, 'name'), 'outline': pts, 'filled': filled})

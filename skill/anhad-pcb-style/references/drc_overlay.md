@@ -18,7 +18,7 @@ Variant STD_2L (2L 1.0 mm, ≤20 pads/cm²) | DENSE_THIN (2L ≤0.8 mm or ≥40 
 - via: 0.6/0.3 | 0.4/0.15 | 0.6/0.3 (annular ≥0.15)
 - hole_to_hole (diff net) ≥0.5 for 0.3 drills (gives 0.8 c-c min) | ≥0.38 (0.78 c-c for 0.4 vias) | ≥0.5
 - edge_clearance: 0.5 | 0.3 | 0.5
-- zone: clearance 0.15, min width 0.15, pad connection SOLID, remove islands
+- zone: clearance 0.15, min width 0.25 (was 0.15; ZR4), Fillet R 0.35, pad connection SOLID, remove islands on pours; project `zones_allow_external_fillets: true` (ZR5)
 - HV class (nets ≥30 V): clearance 0.4 (0.5 to LV pours), track ≥0.5
 - Power class: track opt 0.6 (STD), 0.45 (DENSE), 0.6 (MULTI); via 0.6/0.3; prefer zones
 - LED-chain class: track 0.6, clearance 0.15

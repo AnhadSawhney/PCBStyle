@@ -1,0 +1,161 @@
+===== TriangleNode
+   n_zones : 55
+   outline_vertex_interior_angle_% : {'135': 7.5, '180': 5.2, '225': 2.3, '270': 0.2, '90': 7.9, 'other': 76.8}
+   fill_vertex_angle_%(edges>0.15) : {'180': 62.5, '225': 10.4, '270': 4.2, 'other': 22.9}
+   zone_area_mm2_p25/50/90 : [1.3, 2.6, 20.3]
+   small_zone_frac : 0.95
+   pads_touched_per_zone_median : 2.0
+   vias_inside_zone_median/p90 : (1.0, 5.0)
+   shape_zone_pad_coverage_median : 0.26
+   outline_vertex_to_pad_edge_modes : [(np.float64(0.0), 82), (np.float64(0.28), 37), (np.float64(0.27), 33), (np.float64(0.01), 19), (np.float64(0.47), 14), (np.float64(0.56), 11)]
+   fill_polys : 69
+   dead_islands : 0
+   dead_island_areas : []
+   pad_zone_connect_overrides : [("('U', 'smd', 2, 'GND')", 2)]
+   thermal_zones : []
+   island_mode : {'0': 12, '1': 43}
+   smoothing : {"('fillet', None)": 45, '(None, None)': 10}
+   priorities_distinct/zones : (48, 55)
+===== CC
+   n_zones : 150
+   outline_vertex_interior_angle_% : {'135': 8.5, '180': 2.7, '225': 5.0, '270': 3.0, '90': 69.4, 'other': 11.5}
+   fill_vertex_angle_%(edges>0.15) : {'180': 11.5, '225': 11.5, '270': 19.4, '90': 1.4, 'other': 56.1}
+   zone_area_mm2_p25/50/90 : [2.3, 6.9, 45.6]
+   small_zone_frac : 0.87
+   pads_touched_per_zone_median : 2.0
+   vias_inside_zone_median/p90 : (2.0, 9.299999999999983)
+   shape_zone_pad_coverage_median : 0.29
+   outline_vertex_to_pad_edge_modes : [(np.float64(0.97), 93), (np.float64(0.0), 43), (np.float64(0.08), 40), (np.float64(0.07), 36), (np.float64(0.09), 24), (np.float64(0.85), 23)]
+   fill_polys : 214
+   dead_islands : 5
+   dead_island_areas : [0.27, 0.37, 0.66, 1.9, 2.63]
+   pad_zone_connect_overrides : [("('H', 'thru_hole', 2, 'GND')", 54), ("('U', 'smd', 2, 'GND')", 32), ("('Q', 'smd', 0, '')", 12), ("('Q', 'smd', 2, '/V_MID_SRC')", 4), ("('M', 'smd', 2, 'GND')", 3), ("('M', 'smd', 2, '+5V_ISH_LEDS')", 3), ("('B', 'smd', 2, '+5V_DIRECT_PRO')", 2), ("('U', 'smd', 2, 'unconnected-(U')", 2), ("('Q', 'smd', 2, '+5V_DIRECT_MR6')", 2), ("('B', 'smd', 2, 'GND')", 2)]
+   thermal_zones : [(('GND', 0.2, 0.2), 3), (('+5V_ISH_LEDS', 0.2, 0.2), 2)]
+   island_mode : {'0': 52, '1': 98}
+   smoothing : {'(None, None)': 150}
+   priorities_distinct/zones : (65, 150)
+===== TET_MCU
+   n_zones : 20
+   outline_vertex_interior_angle_% : {'135': 9.9, '180': 4.9, '225': 2.5, '270': 1.2, '90': 18.5, 'other': 63.0}
+   fill_vertex_angle_%(edges>0.15) : {'180': 23.0, '225': 2.7, '270': 2.7, 'other': 71.6}
+   zone_area_mm2_p25/50/90 : [1.5, 4.1, 59.2]
+   small_zone_frac : 0.75
+   pads_touched_per_zone_median : 2.5
+   vias_inside_zone_median/p90 : (1.0, 18.0)
+   shape_zone_pad_coverage_median : 0.46
+   outline_vertex_to_pad_edge_modes : [(np.float64(0.0), 22), (np.float64(0.03), 6), (np.float64(0.05), 5), (np.float64(0.45), 4), (np.float64(0.02), 4), (np.float64(2.55), 2)]
+   fill_polys : 35
+   dead_islands : 0
+   dead_island_areas : []
+   pad_zone_connect_overrides : [("('H', 'thru_hole', 2, 'GND')", 28), ("('J', 'smd', 2, 'Net-(JP1-A)')", 4), ("('J', 'smd', 2, 'Net-(JP1-B)')", 2), ("('J', 'smd', 2, 'Net-(JP2-B)')", 2), ("('U', 'smd', 2, 'GND')", 2), ("('U', 'smd', 2, 'VBUS')", 1), ("('H', 'connect', 2, 'GND')", 1), ("('A', 'smd', 0, 'Net-(J5-In)')", 1), ("('A', 'smd', 0, 'Net-(J5-Ext)')", 1)]
+   thermal_zones : []
+   island_mode : {'None': 20}
+   smoothing : {'(None, None)': 20}
+   priorities_distinct/zones : (16, 20)
+===== TET_LED
+   n_zones : 7
+   outline_vertex_interior_angle_% : {'135': 13.2, '180': 7.7, '225': 7.7, '270': 2.2, '45': 1.1, '90': 28.6, 'other': 39.6}
+   fill_vertex_angle_%(edges>0.15) : {'180': 60.0, '225': 40.0}
+   zone_area_mm2_p25/50/90 : [14.5, 66.4, 7487.3]
+   small_zone_frac : 0.43
+   pads_touched_per_zone_median : 5.0
+   vias_inside_zone_median/p90 : (0.0, 0.0)
+   shape_zone_pad_coverage_median : 0.19
+   outline_vertex_to_pad_edge_modes : [(np.float64(0.14), 2), (np.float64(0.04), 2), (np.float64(2.06), 1), (np.float64(1.63), 1), (np.float64(0.27), 1), (np.float64(0.36), 1)]
+   fill_polys : 11
+   dead_islands : 0
+   dead_island_areas : []
+   pad_zone_connect_overrides : [("('H', 'np_thru_hole', 2, '')", 4), ("('H', 'smd', 2, 'GND')", 4), ("('U', 'smd', 2, 'GND')", 1)]
+   thermal_zones : []
+   island_mode : {'None': 7}
+   smoothing : {'(None, None)': 7}
+   priorities_distinct/zones : (7, 7)
+===== TET_Tconn
+   n_zones : 1
+   outline_vertex_interior_angle_% : {'90': 100.0}
+   fill_vertex_angle_%(edges>0.15) : {'180': 25.0, '270': 75.0}
+   zone_area_mm2_p25/50/90 : [292.5, 292.5, 292.5]
+   small_zone_frac : 0.0
+   pads_touched_per_zone_median : 0.0
+   vias_inside_zone_median/p90 : (40.0, 40.0)
+   shape_zone_pad_coverage_median : None
+   fill_polys : 8
+   dead_islands : 0
+   dead_island_areas : []
+   pad_zone_connect_overrides : []
+   thermal_zones : [(('', 0.5, 0.5), 1)]
+   island_mode : {'1': 1}
+   smoothing : {'(None, None)': 1}
+   priorities_distinct/zones : (1, 1)
+===== TET_bodge
+   n_zones : 3
+   outline_vertex_interior_angle_% : {'135': 2.9, '180': 8.8, '225': 2.9, '270': 11.8, '90': 44.1, 'other': 29.4}
+   fill_vertex_angle_%(edges>0.15) : {'180': 33.3, '225': 33.3, '270': 33.3}
+   zone_area_mm2_p25/50/90 : [12.4, 14.9, 32.9]
+   small_zone_frac : 0.67
+   pads_touched_per_zone_median : 2.0
+   vias_inside_zone_median/p90 : (0.0, 0.8)
+   shape_zone_pad_coverage_median : 0.2
+   outline_vertex_to_pad_edge_modes : [(np.float64(0.01), 2), (np.float64(0.03), 2), (np.float64(2.53), 1), (np.float64(2.48), 1), (np.float64(0.83), 1), (np.float64(0.9), 1)]
+   fill_polys : 3
+   dead_islands : 0
+   dead_island_areas : []
+   pad_zone_connect_overrides : [("('R', 'smd', 2, '')", 1), ("('R', 'smd', 2, 'GND')", 1), ("('U', 'smd', 2, 'Vin')", 1)]
+   thermal_zones : []
+   island_mode : {'None': 3}
+   smoothing : {'(None, None)': 3}
+   priorities_distinct/zones : (1, 3)
+===== Basilisk
+   n_zones : 12
+   outline_vertex_interior_angle_% : {'135': 1.9, '180': 2.9, '90': 11.7, 'other': 83.5}
+   fill_vertex_angle_%(edges>0.15) : {'180': 13.8, 'other': 86.2}
+   zone_area_mm2_p25/50/90 : [29.4, 47.5, 6360.8]
+   small_zone_frac : 0.17
+   pads_touched_per_zone_median : 3.0
+   vias_inside_zone_median/p90 : (5.0, 8.9)
+   shape_zone_pad_coverage_median : 0.06
+   outline_vertex_to_pad_edge_modes : [(np.float64(0.17), 1), (np.float64(1.13), 1), (np.float64(1.91), 1), (np.float64(2.07), 1), (np.float64(1.44), 1), (np.float64(0.24), 1)]
+   fill_polys : 12
+   dead_islands : 0
+   dead_island_areas : []
+   pad_zone_connect_overrides : []
+   thermal_zones : []
+   island_mode : {'None': 11, '1': 1}
+   smoothing : {'(None, None)': 12}
+   priorities_distinct/zones : (8, 12)
+===== BBv2
+   n_zones : 20
+   outline_vertex_interior_angle_% : {'135': 8.0, '180': 5.5, '225': 2.5, '270': 0.5, '45': 0.5, '90': 20.6, 'other': 62.3}
+   fill_vertex_angle_%(edges>0.15) : {'180': 56.5, '225': 13.0, 'other': 30.4}
+   zone_area_mm2_p25/50/90 : [2.3, 7.8, 2237.5]
+   small_zone_frac : 0.7
+   pads_touched_per_zone_median : 3.0
+   vias_inside_zone_median/p90 : (1.0, 78.0)
+   shape_zone_pad_coverage_median : 0.35
+   outline_vertex_to_pad_edge_modes : [(np.float64(0.0), 42), (np.float64(0.03), 13), (np.float64(0.01), 10), (np.float64(0.02), 6), (np.float64(0.15), 5), (np.float64(0.06), 4)]
+   fill_polys : 37
+   dead_islands : 0
+   dead_island_areas : []
+   pad_zone_connect_overrides : [("('J', 'smd', 2, 'Net-(JP3-Pad1)')", 1), ("('J', 'smd', 2, '+3V3')", 1), ("('J', 'smd', 2, 'Net-(JP1-Pad1)')", 1), ("('J', 'smd', 2, '+5VL')", 1), ("('J', 'smd', 2, '/AVR_TX')", 1), ("('J', 'smd', 2, '/USB_RX')", 1)]
+   thermal_zones : []
+   island_mode : {'None': 20}
+   smoothing : {'(None, None)': 20}
+   priorities_distinct/zones : (4, 20)
+===== BBv1
+   n_zones : 11
+   outline_vertex_interior_angle_% : {'135': 5.3, '180': 6.3, '225': 1.1, '270': 1.1, '90': 28.4, 'other': 57.9}
+   fill_vertex_angle_%(edges>0.15) : {'135': 12.5, '45': 2.1, '90': 31.2, 'other': 54.2}
+   zone_area_mm2_p25/50/90 : [3.3, 11.7, 2237.5]
+   small_zone_frac : 0.64
+   pads_touched_per_zone_median : 2.0
+   vias_inside_zone_median/p90 : (0.0, 79.0)
+   shape_zone_pad_coverage_median : 0.33
+   outline_vertex_to_pad_edge_modes : [(np.float64(0.0), 17), (np.float64(0.01), 5), (np.float64(0.05), 2), (np.float64(0.03), 2), (np.float64(0.58), 2), (np.float64(0.67), 2)]
+   fill_polys : 13
+   dead_islands : 3
+   dead_island_areas : [0.08, 2.99, 3.69]
+   pad_zone_connect_overrides : []
+   thermal_zones : []
+   island_mode : {'None': 11}
+   smoothing : {'(None, None)': 11}
+   priorities_distinct/zones : (3, 11)

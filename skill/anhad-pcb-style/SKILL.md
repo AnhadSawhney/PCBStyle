@@ -12,6 +12,7 @@ CANONICAL HOME: github repo `PCBStyle` (this folder = `PCBStyle/skill/anhad-pcb-
 1. this file (hard rules + defaults)
 2. `references/layout_routing.md` — full placement/routing/pour/via/silk rules with numbers
 3. `references/fanout.md` — escape + via-field formulas per package (QFN/LQFP/DFN/connector/BGA-like)
+3b. `references/zones_vias_placement.md` — zone kinds/outlines/islands/pad attachment, stitching lattices, via arrays, passive rows + verified KiCad rounding behaviour (B0) + zone rules ZR1–ZR8
 4. `references/drc_overlay.md` + `templates/anhad_style.kicad_dru` — DRC/netclass values he imposes on top of KiCad defaults
 5. `references/schematic.md` — only when editing/creating schematics
 6. `references/workflow.md` — step order for new board / edit / review + acceptance checklist
@@ -30,12 +31,13 @@ Latest-board behaviour (2026 LEDJacket TriangleNode + CentralController F/B) > 2
 - R4 PITCH-PRESERVING BUSES: parallel nets that start at a fine-pitch row keep that pitch for the whole run; all members bend together with bend points offset by P·tan(22.5°)=0.414·P so pitch is preserved through every 45° bend (concentric staircase). Never let one member of a bundle wander.
 - R5 WIDTH LADDER ONLY: {0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.8, 1.0, 1.15, 1.25, 1.5, 2.0} mm. No odd widths.
 - R6 ONE SIGNAL VIA SIZE per board: 0.6/0.3 (default, boards ≥1.0 mm thick), 0.4/0.15 (ultra-dense thin 2L, ≥50 pads/cm²), 0.8/0.4 only for coarse low-density 1.6 mm boards. Power-only exception 1.2/0.7.
-- R7 SOLID POURS: zone pad connection = solid (no thermal reliefs) on SMD boards. Zone clearance 0.15 (latest; 0.2 on 2021-era 1.6 mm), min width 0.15. Power distribution via small priority-stacked copper zones ("shape zones"), not fat star traces. Caveat → conventions_review C1 (thermal reliefs for ≤0603 passives on big pours to avoid tombstoning; tell Anhad).
+- R7 SOLID POURS: zone pad connection = solid (no thermal reliefs) on SMD boards. Zone clearance 0.15 (latest; 0.2 on 2021-era 1.6 mm), min width 0.25 (R13). Power distribution via small priority-stacked copper zones ("shape zones"), not fat star traces. Caveat → conventions_review C1 (thermal reliefs for ≤0603 passives on big pours to avoid tombstoning; tell Anhad).
 - R8 PLACEMENT ORTHOGONAL: footprints at 0/90/180/270°, EXCEPT deliberate 45° parts where it shortens escapes (QFN in triangular board, RF front-end, edge-angled transceiver). Place on 0.05 mm grid (0.025 for trim).
 - R9 REPLICATE CELLS: identical channels (transceivers, LED drivers, regulators, mirrored halves) are laid out once, then copied (KiCad "Replicate Layout"/multichannel) — identical relative placement + routing.
 - R10 NEVER delete/move existing human copper or footprints unless the user asks. Treat existing hand routing as sacred; capture a UUID baseline before edits (see workflow.md).
 - R11 EVEN SPACING (graphic design intent): one gap value per region used for track-track AND track-to-obstacle; tracks passing between two obstacles are centred (median |L−R| ≤0.03 mm); bundles detour obstacles as concentric offset contours; equal chamfer sizes inside a bundle (layout_routing §10).
 - R12 SPACE FILL: when room exists, spread to the largest uniform gap, don't leave bundles packed at minimum next to empty board.
+- R13 ROUNDED ZONES (Anhad 2026-12-18, overrides past habit): no sharp copper corners, made ONLY with KiCad's own features — never by adding arc-approximating / off-grid points to an outline. (a) every copper zone: Corner smoothing = Fillet, radius R; R = r_via + 0.05 (0.35 for 0.6 vias), one R per zone. (b) min width 0.25 → fill corners at knock-outs round at ~0.125. (c) project "Allow fillets outside zone outline" ON (`.kicad_pro` zones_allow_external_fillets: true) — otherwise concave and cutout corners stay sharp. (d) outline = few octilinear vertices on the 0.05 grid / pad edges; ONE zone per copper shape (junctions of overlapping same-net zones stay sharp); edges ≥ 2R/tan(θ/2). (e) a via in a 90° corner sits R from both edges ⇒ KiCad's fillet is concentric with it, copper 0.05 beyond the annulus; move zone edges, never vias. Tools: zone_outline.py apply / fix-corners; verify zone_audit.py (Z1–Z4 PASS, 0 dead islands). Detail + verified KiCad behaviour: zones_vias_placement.md B0/B/C.
 
 ## DEFAULTS (SHOULD; override with reason)
 | item | 2L 1.0 mm std | 2L 0.6 mm ultra-dense | 4–6L 1.0–1.6 mm |
@@ -51,6 +53,10 @@ Latest-board behaviour (2026 LEDJacket TriangleNode + CentralController F/B) > 2
 | copper→edge | 0.3–0.5 | 0.3 | 0.5 |
 | teardrops | on (pads, vias) | on (all) | on |
 | silk ref | 1.0/0.15, hide if no room | hidden | 1.0/0.15 |
+| zones | pour GND both sides + shape zones (unique priorities), solid, clr 0.15, min width 0.25, Fillet R 0.35, external fillets on | same (R 0.25 with 0.4 vias) | same + HV 0.4 |
+| stitching | 1.5 mm global square lattice, edge row 1.0 mm from outline | interstitial | at transitions + edge fence 1.0 mm |
+| via arrays | 0.8 pitch rows tangent to zone edges/corners (0.7 dense) | — | 0.8 |
+| passive rows | courtyard-abutting pitch (0402 1.0, 0603 1.47, 0805 2.0), same rotation, shared centre line | same | same |
 | decap power pad→IC pin | ≤2.3 mm (median 1.7) | as close as layout allows | ≤1.7 mm |
 
 ## STYLE SIGNATURE (what "looks like Anhad")
@@ -63,6 +69,8 @@ LEDJacket schematics (AI-generated); LEDJacket `CentralController` In1–In4 and
 `tools/style_audit.py <pcb> [--layers F.Cu,B.Cu]` → metrics + PASS/WARN/FAIL vs this spec. Run after every routing session; FAIL = not in style.
 `tools/fanout_audit.py <pcb>` → per-package escape width/pad width, stub angle, via offsets.
 `tools/evenness_audit.py <pcb>` → gap modes track/pad/via + centring between obstacles (R11).
+`tools/zone_audit.py <pcb> [--pro p.kicad_pro] [--layers F.Cu,B.Cu]` → R13 checks Z1 fillet set, Z2 concave corners/external-fillet option, Z3 corner-via concentricity + 0.05 gap, Z4 outline (tessellation, octilinear, grid), Z5 radius clamp, Z6 min width, Z7 solid, Z8 dead islands, Z9 sharp vertices in stored fill.
+`tools/zone_outline.py` → `apply` (set Fillet R + min width on zones), `fix-corners` (move zone edges so corner vias are concentric, then apply); import: snap_edges_to_via, corner_via_center, check_outline, kicad_fill (emulated KiCad fill for renders/audits). Always writes a new file.
 `tools/render_layers.py <pcb> [--region x0,y0,x1,y1 --pxmm 60]` → per-layer PNGs; LOOK at them (visual review is mandatory).
 `tools/sch_audit.py <sch> [--png out.png]` → schematic style stats/render.
 Python: tools need `shapely cairocffi numpy scipy` (built-in s-expr parser; no KiCad needed). Cowork VM: use `$HOME/.venvs/kicad/bin/python -B` (pre-provisioned; recreate per references/tooling.md "Agent Python environments").

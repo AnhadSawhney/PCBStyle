@@ -29,6 +29,11 @@ Target: Windows + KiCad 10 (his projects are KiCad 10; older ones 5–9, opened 
 - Editing a .kicad_pcb file while it is open in KiCad → KiCad will overwrite on save. Either edit via IPC, or close/revert in KiCad after file edits.
 - KiCad 10 IPC has no schematic commands → schematic edits are file edits (Konnect/askiff/kicad-skip) followed by reopening in KiCad.
 
+## Headless zone refill (needed after zone_outline.py apply / fix-corners)
+- KiCad 10: `kicad-cli pcb drc --refill-zones --save-board -o drc.rpt COPY.kicad_pcb` (saves the refilled board in place → run on a copy).
+- pcbnew Python (KiCad's bundled python, ≥7): `b = pcbnew.LoadBoard(p); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.SaveBoard(out, b)`; `b.GetDesignSettings().m_ZoneKeepExternalFillets` = the "Allow fillets outside zone outline" option.
+- Analysis container (no KiCad 10): `apt-get install --no-install-recommends kicad` gives KiCad 7 pcbnew — enough to test fill behaviour on KiCad-7-format scratch boards (it cannot load v10 files).
+
 ## Safe-edit protocol (all tools)
 1. baseline JSON of UUIDs (workflow.md W0) → 2. edit via IPC (preferred) or file (KiCad closed) → 3. kicad-cli DRC/ERC → 4. tools/style_audit.py + render + LOOK → 5. baseline diff → 6. commit with message describing nets/regions changed.
 
