@@ -1,0 +1,35 @@
+{
+  "grid_mm": 0.15,
+  "temp_C": 20.0,
+  "smooth_mm": 0.5,
+  "delta_T_C": 10.0,
+  "copper_mm_default": 0.035,
+  "plating_mm": 0.025,
+  "connectors": "25-80",
+  "connector_sets": {
+    "all": "25-80",
+    "east": "25-31,53-59",
+    "west": "46-52,74-80",
+    "north": "32-45,60-73"
+  },
+  "cases": {
+    "all56_60A": {"loads": [{"set": "all", "amps_each": 1.0714286}]},
+    "east_stress_35A": {"loads": [{"set": "east", "amps_each": 2.5}]},
+    "west_stress_35A": {"loads": [{"set": "west", "amps_each": 2.5}]},
+    "north_stress_60A": {"loads": [{"set": "north", "amps_each": 2.142857}]}
+  },
+  "plot_cases": ["all56_60A"],
+  "nets": {
+    "+5V": {"source_refs": ["MP_MEZZ_PWR1", "MP_MEZZ_PWR2", "MP_MEZZ_PWR3"], "load_ref": "F{n}", "load_pad": "2", "sign": -1},
+    "GND": {"source_refs": ["MP_MEZZ_GND1", "MP_MEZZ_GND2", "MP_MEZZ_GND3"], "load_ref": "J{n}", "load_pad": "4", "sign": 1}
+  },
+  "cut_lines": {
+    "N_band_x100":   {"p1": [100, 66], "p2": [100, 92]},
+    "N_band_x180":   {"p1": [180, 66], "p2": [180, 92]},
+    "W_band_y100":   {"p1": [66, 100], "p2": [90, 100]},
+    "E_band_y100":   {"p1": [205, 100], "p2": [228, 100]},
+    "SW_corridor_x100": {"p1": [100, 122], "p2": [100, 152]},
+    "SE_corridor_x180": {"p1": [180, 122], "p2": [180, 152]},
+    "core_east_of_mating_x148": {"p1": [148, 66], "p2": [148, 156]}
+  }
+}

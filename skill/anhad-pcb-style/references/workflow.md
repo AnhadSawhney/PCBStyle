@@ -13,14 +13,15 @@
 4. Placement (layout_routing §1): connectors/mechanical first (locked), then ICs oriented so pin groups face their destinations (rotate 45° if it removes a crossing), decaps ≤2 mm, replicate channels, double-side passives if area-bound. Pin-swap in schematic to untangle, re-sync.
 5. Power first: pours (GND both sides / plane), shape zones for rails with distinct priorities, via arrays at power pads, hot loops compact. Zone geometry per zones_vias_placement.md §C (few on-grid octilinear vertices; rounding = KiCad Fillet R + min width 0.25 + external fillets; corner vias concentric).
 6. Fanouts (fanout.md): pad-width stubs, via rows/lattices by formula.
-7. Buses: route ordered bundles manually or scripted, pitch-preserving, concentric 45°; hug edges/neighbours.
-8. Remaining nets: shortest octilinear path, ≤2 vias. Autorouter (Freerouting) only for non-critical leftovers, 0-via pass first, then CLEAN its output to octilinear/ladder widths/regular via spacing, or reject it.
+7. Buses and every group of similar nets: routing_method.md (R17). Plan layer/direction/gates per class (RM2), ordered bundles in physical pin order (RM3, `tools/riverkit`), pins assigned afterwards (RM6), power checked on a scratch copy (RM7). Pitch-preserving, concentric 45°; hug edges/neighbours.
+8. Remaining single nets: checked waypoints (RM4) or shortest octilinear path (`pcbtool.py route`), ≤2 vias. No Freerouting (R16).
 9. GND stitching lattice (1.5 mm on 2L), via fences on RF, stitching at plane transitions.
 10. Silk/fab: refs 1.0/0.15 where room, labels, polarity, iBOM, fab drawing.
 
 ## W2. Editing an existing board
 - Touch only what the task requires. Match the surrounding local style (measure neighbours with tools/style_audit.py on a region, or read widths of adjacent tracks) — local consistency beats global defaults.
 - New tracks must snap to existing bundle pitch and bend stagger.
+- Routing more than a handful of nets on an existing board is W1 step 7: routing_method.md, specs + virtual board, scratch-copy trial, apply once (RM8).
 - Never re-pour with different zone settings; never change priorities of existing zones without reason.
 
 ## W3. Verification loop (mandatory before reporting done)
@@ -28,12 +29,14 @@
 2. `python tools/style_audit.py <board>.kicad_pcb [--layers ...]`: no FAIL. Compare metrics against references/evolution.md row for the same board class.
 3. `python tools/fanout_audit.py <board>.kicad_pcb`: w/W = 1.0 for P ≤0.65, straight stub share ≥60%. `python tools/evenness_audit.py <board>.kicad_pcb`: no WARN (centring, uniform gap). `python tools/zone_audit.py <board>.kicad_pcb`: Z1–Z4 PASS for zones you created/edited, 0 dead islands, Z9 ≈ 0 after refill.
 4. `python tools/render_layers.py <board>.kicad_pcb --out <dir>` + zoom renders of every fine-pitch IC/connector; LOOK at each image. Reject: wobbly bundles, uneven pitch, random via scatter, acute joins, tracks crossing pads diagonally, any-angle segments, unnecessary vias.
+4b. After routing a group of nets: `python tools/riverkit/metrics.py tag=dump.json` (routing_method.md RM9): bundled %, corners per 100 mm, short-segment share, new vias each with a reason. A result can pass style_audit segment by segment and still not run as buses.
 5. Baseline audit: every baseline UUID still present & unchanged (unless instructed).
 6. Report: what changed (nets/regions), audit numbers, renders.
 
 ## Acceptance checklist (copy into report)
 [ ] octilinear 100%; 45° corners ≥90%; 90° ≤3%; acute ≤1%
 [ ] widths ∈ ladder; escape width = pad width (P ≤0.65)
+[ ] topology planned before routing (routing_method.md RM2); bundles ordered, no crossings inside a class; pins assigned after routing; riverkit metrics reported (RM9)
 [ ] bundles pitch-preserving, concentric bends (visual); one gap per region incl. obstacles; tracks centred between obstacles (evenness_audit)
 [ ] conventions_review flags that apply were mentioned to Anhad
 [ ] one signal via size; diff-net via c-c ≥0.8 (0.6 vias) / ≥0.78 (0.4 vias); vias ≤2 per signal net

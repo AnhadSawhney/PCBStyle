@@ -3,6 +3,8 @@ Entry: `python3 tools/pcbtool.py <cmd> -h`. Package `tools/pcbkit/`. Pure Python
 KiCad lookup: env `PCBKIT_KICAD_CLI` / `PCBKIT_KICAD_PY` → PATH → `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe` → `/home/user/bin/kicad-cli` (cloud: docker wrapper, see tooling.md).
 Board files are edited as TEXT (untouched bytes stay identical). Close the board in KiCad first (or File→Revert after), KiCad overwrites on save.
 
+WHICH TOOL (R17, routing_method.md): a GROUP of similar nets (bus, fan-out to replicated cells, per-channel selects) → plan the topology, then `tools/riverkit` (ordered bundles `rt.py`+`gate.py`, waypoints `nrt.py`). `pcbtool.py bus` for a single pitch-preserving bundle along a known centreline. `pcbtool.py route` (negotiated search) only for a small bounded escape or a few leftovers once the topology is fixed: on LEDJacket MZ it stalled at 78 of 104 lines with 27 % of track length bundled, against 112 of 112 and 82 % for the ordered method. riverkit specs use the same format, so `check`, `render --spec` and `apply` below work on them.
+
 ## Core loop (every edit)
 ```
 ratsnest / pads / capacity           # understand: what is unrouted, pin rows, free lanes
@@ -39,7 +41,7 @@ Spec format: `tools/pcbkit/SPEC_FORMAT.md` (paths/vias/zones/delete_uuids/setnet
 | ask | question pack for Anhad: overview + area zooms + per-option images, refs/nets/points labelled, ask.md | see workflow.md W4 |
 | consult | render pack + context.json (rules, nets, refs in area) for the layout consultant thread | `--region --nets --spec --question` |
 
-## Router notes (what works, from LEDJacket CC/MZ)
+## Router notes for `route` (from LEDJacket CC/MZ; for leftovers and bounded escapes, see WHICH TOOL above)
 - Route a GROUP together (e.g. all `/DI_` + `/RE_N_` of a region) so negotiation resolves crossings; order = longest first.
 - `single-layer reachable: n/m` tells how many connections can be done with 0 new vias on the given layers. For the rest: add a layer or allow deliberate vias (`--via-cost 300`, `--via-keepout` over connectors/fine-pitch areas); Anhad wants new vias rare, together in one neat row in open space.
 - `--bridge` (with `--via-cost`): per connection, plan AT MOST ONE via at the cheapest site where a 0.6/0.3 via clears every layer (geodesic distance from both ends, all layer pairs); used only when no single layer joins the ends or the via saves more than via_cost (cells). Then both legs route single-layer in the same negotiation; the via is emitted only if both legs succeed. Planned vias keep via-to-via spacing; check the row looks neat (render) before apply.
