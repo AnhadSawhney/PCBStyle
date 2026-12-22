@@ -20,7 +20,7 @@ apply_board.py scratch_copy.kicad_pcb final_spec.json   # KiCad python; scratch 
 ```
 Flat modules, not a package: run them as scripts, or put this folder on `sys.path` / `PYTHONPATH` and `import rt, gate, nrt`.
 Python: analysis venv (`numpy numba scipy shapely cairocffi`; power also `matplotlib`). `dump.py` and `apply_board.py` need KiCad's own python (`pcbnew`): `"C:\Program Files\KiCad\10.0\bin\python.exe" -I`.
-Specs use the pcbkit format (`../pcbkit/SPEC_FORMAT.md`: paths, vias, delete_uuids, setnet, padnet), so `pcbtool.py check / render --spec / apply` also work on them. `apply_board.py` adds `swap` (exchange two footprints) and `relayer`.
+Specs use the pcbkit format (`../pcbkit/SPEC_FORMAT.md`: paths, vias, delete_uuids, setnet, padnet), so `pcbtool.py check / render --spec / apply` also work on them. `apply_board.py` adds `swap` (exchange two footprints), `relayer`, `move` (`[{ref,x,y,rot}]`) and `zone_outline` (`[{uuid,outline}]`); `vboard.py` mirrors them.
 
 ## Tools
 | file | what | use |
@@ -32,6 +32,7 @@ Specs use the pcbkit format (`../pcbkit/SPEC_FORMAT.md`: paths, vias, delete_uui
 | `viaf.py` | where a new through via clears every layer: `via_ok(R, net, owns)`, `candidates(R, ok, pad)` | only after the 0-via options are exhausted |
 | `phys.py` | physical clustering (pads + vias + tracks that touch), net names ignored. CLI lists clusters with more than one net name | `phys(d, skip=None)`; default skips nets that own a zone |
 | `vboard.py` | virtual board = dump + specs | `vboard.py base.json out.json spec...`; `merged(base, specs)` |
+| `merge.py` | several specs -> one spec, so the board gets ONE apply | `merge.py out.json spec...`. Applying specs one after another can leave a short in an intermediate board (new via on a track a later spec deletes); KiCad then renames the shorted item to the other net. Diff net names per uuid (before vs after dump) after every trial. |
 | `conncheck.py` | connectivity by cluster against rules (loads regex, drivers regex, drivers per load, loads per driver); writes the load -> driver map used for pin assignment | `conncheck.py virt.json rules.json --map map.json`; exit 1 if bad |
 | `clash.py` | pairs of spec paths on one layer closer than the pitch | `clash.py --min 0.399 spec.json` |
 | `spans.py` | via-to-via spans of a layer and which other inner layers each fits on | `spans.py virt.json In1.Cu -v` |

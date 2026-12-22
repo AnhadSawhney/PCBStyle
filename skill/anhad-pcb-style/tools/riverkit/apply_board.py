@@ -1,10 +1,12 @@
 # KiCad python:  "C:\Program Files\KiCad\10.0\bin\python.exe" -I apply_board.py <board.kicad_pcb> spec.json
 # Applies a spec to the board IN PLACE (run it on a scratch copy first; check no KiCad lock file exists):
 #   swap [[refA, refB], ..]  exchange position + rotation of two footprints
+#   move [{ref, x, y, rot}]  put a footprint at x, y (mm) with rotation rot (degrees); rot optional
+#   zone_outline [{uuid, outline: [[x, y], ..]}]  replace the outline of a zone (one closed polygon, mm)
 #   delete_uuids, setnet [{uuid, net}], padnet [{ref, pad, net}], paths [{layer, net, w, pts}], vias [{at, net, d, drill}]
 #   relayer [[layer, x1, y1, x2, y2, new_layer], ..]  move existing or new track segments to another layer (layerplan.py)
 #   refill (default true)  refill zones before saving
-# Same paths/vias/delete_uuids/setnet/padnet keys as pcbkit/SPEC_FORMAT.md; swap and relayer exist only here.
+# Same paths/vias/delete_uuids/setnet/padnet keys as pcbkit/SPEC_FORMAT.md; swap, move, zone_outline and relayer exist only here.
 import sys, json, pcbnew
 pcb, spec = sys.argv[1], json.load(open(sys.argv[2]))
 b = pcbnew.LoadBoard(pcb)
@@ -19,6 +21,16 @@ for a, c in spec.get('swap', []):
     pa = pcbnew.VECTOR2I(pa.x, pa.y); pc = pcbnew.VECTOR2I(pc.x, pc.y)
     fa.SetOrientationDegrees(rc); fa.SetPosition(pc); fc.SetOrientationDegrees(ra); fc.SetPosition(pa)
     print('swapped', a, c)
+for m in spec.get('move', []):
+    f = b.FindFootprintByReference(m['ref']); assert f is not None, m
+    if 'rot' in m: f.SetOrientationDegrees(m['rot'])
+    f.SetPosition(V(m['x'], m['y'])); print('moved', m['ref'], m['x'], m['y'], m.get('rot', ''))
+zb = {z.m_Uuid.AsString(): z for z in b.Zones()}
+for zo in spec.get('zone_outline', []):
+    z = zb[zo['uuid']]; ol = z.Outline(); ol.RemoveAllContours(); ol.NewOutline()
+    for x, y in zo['outline']: ol.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
+    z.UnFill(); z.HatchBorder()
+if spec.get('zone_outline'): print('zone outlines set', len(spec['zone_outline']))
 byuuid = {t.m_Uuid.AsString(): t for t in b.GetTracks()}
 nd = 0
 for u in spec.get('delete_uuids', []):

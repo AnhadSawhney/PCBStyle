@@ -93,3 +93,11 @@ Subagents get lanes and waypoints, never goals. Look at their renders before usi
 | 12-21 | power checked last | planes cut; fixed by re-homing spans |
 | 12-21 | greedy ordering at the connector | ~1 h lost until the slots through the via rows were fixed by hand |
 | 12-21 | loose search for control nets; loosely briefed subagent | wandering lines, redone as explicit lanes |
+
+## Splitting one board between parallel jobs (CentralController In5 run, 2026-12-22)
+- Split by signal class and region only AFTER the topology is fixed, and give every job the same checker and the same base dump.
+- A region boundary handed to a job is a guess, not copper. A job that reports "does not fit" against such a boundary gets the
+  neighbour's real copper and a second pass before any line leaves the layer (10 of 13 lines fitted with the guess, 13 with the copper).
+- Name each line by its destination; rename the source via in the spec (`setnet`) and let a pin-assignment step rename the stub and
+  the pad afterwards. Shorts at the source pins in a trial before that step are expected; nothing else is.
+- Merge all specs and apply once (`riverkit/merge.py`), also on scratch copies.
