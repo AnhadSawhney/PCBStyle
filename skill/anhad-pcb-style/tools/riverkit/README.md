@@ -37,7 +37,7 @@ Specs use the pcbkit format (`../pcbkit/SPEC_FORMAT.md`: paths, vias, delete_uui
 | `clash.py` | pairs of spec paths on one layer closer than the pitch | `clash.py --min 0.399 spec.json` |
 | `spans.py` | via-to-via spans of a layer and which other inner layers each fits on | `spans.py virt.json In1.Cu -v` |
 | `layerplan.py` | re-home spans between inner layers (fixed rules per signal class, then longest-first into a preference list); adds `relayer` to an apply spec | `layerplan.py virt.json plan.json --pref In1.Cu,In2.Cu,In4.Cu,In3.Cu --rule 'In3.Cu:^/DI_:In1.Cu' --into spec.json --out spec_plan.json` |
-| `rend.py` | PNG of a dump / virtual board, specs overlaid, grid, via net labels, refs | `rend.py virt.json out.png x0,y0,x1,y1 pxmm LAYERS --grid 10 --nozone` |
+| `rend.py` | PNG of a dump / virtual board, specs overlaid, grid, via net labels, refs | `rend.py virt.json out.png x0,y0,x1,y1 pxmm LAYERS --grid 10 --nozone`  `--annot notes.json --dim 0.3` draws option / decision pictures (title, legend, coloured sketch paths, marks, boxed notes with leaders). |
 | `metrics.py` | bundle-level neatness numbers (see `routing_method.md` RM9) | `metrics.py before=a.json after=b.json` |
 | `sch_apply.py`, `sch_netcheck.py` | back-annotate pin -> net changes into a schematic by editing label text only (byte-preserving); verify via kicad-cli netlist that only the requested pins changed | `changes.json = {"U25": {"4": "/DI_31"}}` |
 | `apply_board.py` | apply a spec to a board in place (swap, delete, setnet, padnet, paths, vias, relayer, refill) | KiCad python; scratch copy first; no KiCad lock file |
