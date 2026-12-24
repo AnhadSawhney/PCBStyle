@@ -20,7 +20,7 @@ apply_board.py scratch_copy.kicad_pcb final_spec.json   # KiCad python; scratch 
 ```
 Flat modules, not a package: run them as scripts, or put this folder on `sys.path` / `PYTHONPATH` and `import rt, gate, nrt`.
 Python: analysis venv (`numpy numba scipy shapely cairocffi`; power also `matplotlib`). `dump.py` and `apply_board.py` need KiCad's own python (`pcbnew`): `"C:\Program Files\KiCad\10.0\bin\python.exe" -I`.
-Specs use the pcbkit format (`../pcbkit/SPEC_FORMAT.md`: paths, vias, delete_uuids, setnet, padnet), so `pcbtool.py check / render --spec / apply` also work on them. `apply_board.py` adds `swap` (exchange two footprints), `relayer`, `move` (`[{ref,x,y,rot}]`) and `zone_outline` (`[{uuid,outline}]`); `vboard.py` mirrors them.
+Specs use the pcbkit format (`../pcbkit/SPEC_FORMAT.md`: paths, vias, delete_uuids, setnet, padnet), so `pcbtool.py check / render --spec / apply` also work on them. `apply_board.py` adds `swap` (exchange two footprints), `relayer`, `move` (`[{ref,x,y,rot}]`) and `zone_outline` (`[{uuid,outline}]`); `vboard.py` mirrors them. `apply_board.py` also takes `zones` (new zone on one or several layers), `zone_props` (`[{uuid, clearance?, priority?, min_thickness?, layers?, net?}]`), `keepouts` (new rule areas) and deletes zones listed in `delete_uuids`; `vboard.py` does NOT model these (zone fills only exist after a real refill), so check them on a scratch-copy trial.
 
 ## Tools
 | file | what | use |
