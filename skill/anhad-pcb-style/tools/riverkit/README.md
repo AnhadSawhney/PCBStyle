@@ -33,6 +33,7 @@ Specs use the pcbkit format (`../pcbkit/SPEC_FORMAT.md`: paths, vias, delete_uui
 | `phys.py` | physical clustering (pads + vias + tracks that touch), net names ignored. CLI lists clusters with more than one net name | `phys(d, skip=None)`; default skips nets that own a zone |
 | `vboard.py` | virtual board = dump + specs | `vboard.py base.json out.json spec...`; `merged(base, specs)` |
 | `merge.py` | several specs -> one spec, so the board gets ONE apply | `merge.py out.json spec...`. Applying specs one after another can leave a short in an intermediate board (new via on a track a later spec deletes); KiCad then renames the shorted item to the other net. Diff net names per uuid (before vs after dump) after every trial. |
+| `specnets.py` | after a trial: every track and via the spec added exists with the spec's net; optional plane piece count | `specnets.py merged.json dump_after.json --pours "GND:In1.Cu,B.Cu"`. Catches new copper that KiCad renamed (a per-uuid net diff cannot see it) and a plane cut in two by several specs together. Exit 1 on a problem. |
 | `conncheck.py` | connectivity by cluster against rules (loads regex, drivers regex, drivers per load, loads per driver); writes the load -> driver map used for pin assignment | `conncheck.py virt.json rules.json --map map.json`; exit 1 if bad |
 | `clash.py` | pairs of spec paths on one layer closer than the pitch | `clash.py --min 0.399 spec.json` |
 | `spans.py` | via-to-via spans of a layer and which other inner layers each fits on | `spans.py virt.json In1.Cu -v` |
