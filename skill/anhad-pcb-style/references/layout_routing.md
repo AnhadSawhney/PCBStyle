@@ -46,6 +46,7 @@ FORMAT: rule-id | rule | numbers | evidence (board: metric). Numbers are measure
 - A7 | Minimise vias per signal: prefer 0-via routes; ≤2 vias per net typical. Use layer change only to cross a bus or reach a plane.
 - A8 | Same-net parallel duplicates allowed for current (two tracks + zone) but prefer a zone.
 - A9 | Keep bus order = pin order (pin-swap at schematic level to untangle, never cross a bundle with itself). On FPGAs/MCUs with free pins, do schematic pin-swaps first (synchronise netlist), then route.
+- A10 | Fewest vertices (SKILL R18, Anhad 2026-12-29): no tiny jogs, no dog-legs that cancel out, no notches in wide traces or zone borders. A power trace that steps sideways by a fraction of its width to dodge a pad or via should instead take one straight line that clears it, or one 45° bend placed early. Review check: for every 3 consecutive segments where the 1st and 3rd are parallel and the middle one is shorter than 2x the trace width, either remove the offset or justify it by a named obstacle.
 
 ## 5. Copper pours / zones  (full detail + NEW corner rules ZR1–ZR8: zones_vias_placement.md)
 - Z1 | pour GND on both outer layers of 2L boards; inner plane GND on multilayer (In2 on 6L latest). Every free area filled.
