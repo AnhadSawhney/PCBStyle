@@ -3,6 +3,7 @@ Entry: `python3 tools/pcbtool.py <cmd> -h`. Package `tools/pcbkit/`. Pure Python
 KiCad lookup: env `PCBKIT_KICAD_CLI` / `PCBKIT_KICAD_PY` → PATH → `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe` → `/home/user/bin/kicad-cli` (cloud: docker wrapper, see tooling.md).
 Board files are edited as TEXT (untouched bytes stay identical). Close the board in KiCad first (or File→Revert after), KiCad overwrites on save.
 
+EDITING A BOARD: use tools/desk.py (pcbdesk.md) first; pcbtool for planning, capacity, IR drop, question packs.
 WHICH TOOL (R17, routing_method.md): a GROUP of similar nets (bus, fan-out to replicated cells, per-channel selects) → plan the topology, then `tools/riverkit` (ordered bundles `rt.py`+`gate.py`, waypoints `nrt.py`). `pcbtool.py bus` for a single pitch-preserving bundle along a known centreline. `pcbtool.py route` (negotiated search) only for a small bounded escape or a few leftovers once the topology is fixed: on LEDJacket MZ it stalled at 78 of 104 lines with 27 % of track length bundled, against 112 of 112 and 82 % for the ordered method. riverkit specs use the same format, so `check`, `render --spec` and `apply` below work on them.
 
 ## Core loop (every edit)

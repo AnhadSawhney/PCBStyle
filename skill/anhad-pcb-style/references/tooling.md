@@ -2,6 +2,7 @@
 Target: Windows + KiCad 10 (his projects are KiCad 10; older ones 5–9, opened read-only for reference).
 
 ## This skill's own toolkit (use first)
+tools/desk.py — board editor for agents, see pcbdesk.md (also needs numba and kicad-python).
 `tools/pcbtool.py` — generate/check/apply/verify routing in Anhad's style without KiCad running (KiCad only for drc/refill). Full reference: routing_tools.md. Freerouting is NOT used (Anhad 2026-12-19).
 Cloud container: KiCad 10 via docker (`sudo dockerd &`; `docker pull kicad/kicad:10.0`; wrappers `/home/user/bin/kicad-cli`, `/home/user/bin/kpy` = `sudo docker run --rm -u $(id -u):$(id -g) -v /home/user:/home/user -v /tmp:/tmp -w "$PWD" kicad/kicad:10.0 kicad-cli|python3 "$@"`). pip: `shapely cairocffi numpy scipy numba pyamg`.
 

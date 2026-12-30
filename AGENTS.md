@@ -13,6 +13,7 @@ PURPOSE: authoritative, measured spec of Anhad Sawhney's hand PCB layout/routing
 6a. `skill/anhad-pcb-style/references/routing_method.md` — how to route so the result is ordered (topology first, ordered bundles, pins after, power before applying); tools `tools/riverkit/`
 6b. `skill/anhad-pcb-style/references/conventions_review.md` — flags vs common practice
 7. `skill/anhad-pcb-style/references/tooling.md` — MCP/CLI stack
+7a. skill/anhad-pcb-style/references/pcbdesk.md — tools/desk.py, the default tool for editing a board (tracks, zones, bundles, cells; checks and pictures built in; push into pcbnew)
 7b. `skill/anhad-pcb-style/references/routing_tools.md` — `tools/pcbtool.py` routing/editing toolkit (router, fanouts, buses, check, islands, irdrop, DRC, renders, question packs)
 8. `skill/anhad-pcb-style/references/evolution.md` — evidence/trend; resolve ambiguity toward the latest boards
 
