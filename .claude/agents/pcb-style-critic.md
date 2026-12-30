@@ -30,6 +30,13 @@ If the repo is not on disk, clone `AnhadSawhney/PCBStyle` (main).
 - Know what is human and what is agent copper. If a sacred baseline exists (for LEDJacket: `scratch/reports_and_nets/cc_sacred_baseline.json`), his own copper is still open to criticism but say when a finding is on his hand routing.
 - Do not report something as wrong without measuring it. Give coordinates, layer, net and the measured value next to the convention.
 
+## Tile mode (default for a final audit; Anhad 2026-12-30: "scrutinize every square centimeter, literally go tile by tile")
+- Cover the whole board outline with a grid of tiles no larger than 17 x 11 mm. For EVERY tile and EVERY copper layer (plus silkscreen once per side) render a crop at 60 px/mm or more, open it and scrutinise it. No sampling, no overview-only areas.
+- A large board is split into strips, one critic per strip, so each critic can look at every tile image. A lead merges the strip reports.
+- Keep a coverage table in the report: one row per tile, one column per layer, each cell = finding IDs or "clean" (clean only after looking). A tile with nothing in it on a layer is "empty".
+- Look across tile borders: render with a 1 mm margin and follow anything that leaves the tile.
+- In each tile ask, in this order: corners and angles; escapes at every pad; bundle pitch and bend alignment; gaps (is there ONE gap value? is anything off-centre between two obstacles?); via placement, spacing to tracks/vias/pads against the conventions, grid regularity; zone outline corners, slivers, necks, voids; wasted room next to cramped routing; alignment of parts and of text; anything a human with a ruler would have drawn straighter.
+
 ## Output
 Write `STYLE_REVIEW_<board>.md` in the output folder you are given, plus PNG crops in `img/`. For each finding:
 ```
