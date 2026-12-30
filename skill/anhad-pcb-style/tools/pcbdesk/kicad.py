@@ -39,7 +39,7 @@ class Worker:
                 if m['cmd'] != 'load' and m['cmd'] != 'text': s._load()
                 elif m['cmd'] == 'text': s._load()
             s.p.stdin.write(json.dumps(m) + '\n'); s.p.stdin.flush(); l = s.p.stdout.readline()
-            if not l: raise RuntimeError('KiCad worker died, see %s' % s.err.name)
+            if not l: raise RuntimeError('KiCad worker died, see %s (empty log with a docker wrapper: it needs docker run -i)' % s.err.name)
             r = json.loads(l)
             if not r['ok']: raise RuntimeError('KiCad worker: ' + r['err'])
             return r

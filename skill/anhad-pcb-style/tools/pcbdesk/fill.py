@@ -113,10 +113,10 @@ def preview(B, R, boxes, margin=0.7, cut=None):
             old = fillgeom(z, L); new = compute(B, R, z, L, win, fills).intersection(win)
             ov = win.buffer(-0.002); g = unary_union([old.difference(ov), new]); ps = [p for p in polys(g) if p.area > 0.02]
             if z.d['island'] in (0, None) and ps:                              # drop pieces that touch no pad or via of the net
-                its, cores, rad, tree = B.idx(L); keep = []
+                its, cores, rad, tree = B.idx(L); keep = []; oldp = polys(old)
                 for p in ps:
                     if any(its[j].net == z.net and its[j].k in 'PVT' and shapely.distance(cores[j], p) <= rad[j] for j in tree.query(p)): keep.append(p)
-                    elif cut is not None and p.intersects(win): q = p.representative_point(); cut.append((z.id, L, p.area, (q.x, q.y)))
+                    elif cut is not None and p.intersects(win) and p.area > .5 and any(o.intersects(p) and any(its[j].net == z.net and its[j].k in 'PVT' and shapely.distance(cores[j], o) <= rad[j] for j in tree.query(o)) for o in oldp): q = p.representative_point(); cut.append((z.id, L, p.area, (q.x, q.y)))
                 ps = keep
             fills[(z.id, L)] = unary_union(ps) if ps else Polygon()
             f = dict(B.items[z.id].d['fills']); f[L] = ps

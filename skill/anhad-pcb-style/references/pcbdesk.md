@@ -3,7 +3,7 @@ USE FOR: every copper/zone/via/silk edit on a board. `pcbtool.py`/`riverkit` rem
 WHY: one call = one transaction: edit → zone fill estimate → clearance/hole/edge/keepout/courtyard check → connection check → style lint → picture of only what changed → rollback if it broke something. No JSON specs, no KiCad round trip per edit, no board dumps in context.
 
 ## Setup
-`pip install numpy shapely scipy numba cairocffi kicad-python`. KiCad 10 does the exact fills, `drc()` and `save()`; it is found as in tooling.md (`PCBKIT_KICAD_CLI`, `PCBKIT_KICAD_PY`, PATH, `/home/user/bin`). Cloud: start dockerd + wrappers first (tooling.md).
+`pip install numpy shapely scipy numba cairocffi kicad-python`. KiCad 10 does the exact fills, `drc()` and `save()`; it is found as in tooling.md (`PCBKIT_KICAD_CLI`, `PCBKIT_KICAD_PY`, PATH, `/home/user/bin`). Cloud: start dockerd + wrappers first (tooling.md; the python wrapper needs `docker run -i`).
 Keep `.kicad_pro` and `.kicad_dru` beside the board: rules are read from them (last matching custom rule wins; it also beats the zone's own clearance).
 Session data (log, pictures, backups): `/tmp/pcbdesk/<board>-<hash>/` or `$PCBDESK_DIR`.
 
@@ -36,11 +36,14 @@ $D stop
 | lanes along a given centre line | `lanes(nets,pts,layer,w,gap)` |
 | escapes | `fanout(ref,pins,kind='via' or 'stub')` |
 | nudge | `move(ids or ref or box,dx,dy)`; attached tracks follow |
-| power copper | `zone` `zadd` `zcut` `zedge` `zmerge` `zfix` (135° corners + fillet), then `necks(net,width)` `islands()` |
-| via grid (R21) | `stitch(net,area,pitch)`: one even grid, blocked positions dropped or nudged; `dry=True` counts |
+| power copper | `zone` `zadd` `zcut` `zedge` `zmerge` `zfix` (135° corners + fillet; `square='out'` or `'in'` also turns odd-angle edges into straight + 45° parts), then `necks(net,width)` `islands()` |
+| via grid (R21) | `stitch(net,area,pitch)`: one even grid, blocked positions dropped or nudged; `dry=True` counts. `pattern='checker'` with `net='GND,+5V'` alternates two nets; `avoid=['H4.1'],keep=.2` keeps vias off a solder land |
 | repeated cells (R9) | `capture('port','U5 R5 C5')` on the good one → `stamp('port','U6 U7')` → `celldiff('port')` lists every deviation. Never edit copies one by one |
 | silk | `label(text,target)` finds a free place; `silkline` |
 | pictures | `view(area,layers,nets,stack=True,marks=[...])` for questions to Anhad (W4) |
+
+`zmerge` keeps the largest clearance of the merged zones (says so when they differ; `clr=` overrides) and squares only the cut corners where the zones meet.
+In a script `set(x)` without properties is Python's own set; with properties it is the verb.
 
 ## Token habits
 Batch verbs; query with a small radius; give nets by regex; do not print `B`; read the picture instead of long `region` lists; one `capture`+`stamp` instead of N edits.
@@ -54,6 +57,7 @@ Batch verbs; query with a small radius; give nets by regex; do not print `B`; re
 - `route` rebuilt 67 of 84 randomly removed connections; the rest were refused, mostly on the packed mezzanine. Illegal results are rolled back.
 - `stamp` refuses instances on the other board side (mirrored cells).
 - `rules(all=True)` lists teardrop gaps (`[teardrop; ...]`) that KiCad's DRC does not report. Those present at open do not block.
+- `zfix(square=)` can leave a few odd corners on very small or dense outlines (4 of 108 trials); the style line names them. Edits that touch whole planes take 5-10 s.
 - Fill areas in reports are estimates (within 0.4 % on whole zones) until `fill()`, `drc()` or `save()`.
 - Not tried on Windows; the pcbnew push was tested on Linux KiCad 10.0.9. First Windows use: on a copy.
 

@@ -81,6 +81,21 @@ def test_zone_corners_and_stitch(S):
     assert all(abs(((p[0] - v[0][0]) / 2 + .001) % 1) < .01 and abs(((p[1] - v[0][1]) / 2 + .001) % 1) < .01 for p in v)
 
 
+def test_merge_square_checker(S):
+    r = run(S, "a=zone('F',pts=[(2,2),(6,2),(6,8),(2,8)],net='GND',prio=3)\nb=zone('F',pts=[(6,2),(12,2),(12,8),(6,8)],net='GND',prio=4,clr=.4)\nzmerge(a,b)"); assert 'clearances differ' in r and 'rules: ok' in r, r
+    z, = S.B.of('Z'); assert z.d['clr'] == .4 and z.d['prio'] == 4 and len(z.d['outline']) == 8
+    r = run(S, "z=S.B.of('Z')[0]\nS._zset(z,S.zpoly(z))"); assert 'ERROR' not in r, r             # a change that changes nothing
+    run(S, "set('%s',outline=[(2,2),(12,2),(12,6),(2,8)])" % z.id); r = run(S, "zfix('%s',square='out')" % z.id); P = S.B.items[z.id].d['outline']; assert 'ERROR' not in r, r
+    for a, b in zip(P, P[1:] + P[:1]): dx, dy = abs(a[0] - b[0]), abs(a[1] - b[1]); assert min(dx, dy, abs(dx - dy)) < 2e-3, P
+    assert S.zpoly(S.B.items[z.id]).area > 54 and run(S, "print(len(set([1,1,2])))") == '2'
+
+
+def test_checker_and_avoid(S):
+    run(S, "for l in 'FB': zone(l,pts=[(2,2),(12,2),(12,8),(2,8)],net='GND',prio=3)\nzone('F',pts=[(2,20),(12,20),(12,26),(2,26)],net='GND',prio=3)")
+    r = run(S, "stitch('GND',(2.5,2.5,11.5,7.5),pitch=1.5,avoid=[(7,5)],keep=1)"); V = [i.at for i in S.B.of('V')]; assert V and all(math.dist(p, (7, 5)) > 1.29 for p in V), r
+    r = run(S, "stitch('GND,/P0',(2.5,2.5,11.5,7.5),pattern='checker',minfill=0,dry=True)"); assert 'GND//P0 checker' in r and 'ERROR' not in r, r
+
+
 def test_write_back_keeps_everything_else(S):
     old = S.B.text; run(S, "route('U1.2','R1.1','F')\nvia((5,5),net='GND')\nmove('J2',dx=.1)"); T = bio.build(S.B)
     p = S.path + '.x.kicad_pcb'; open(p, 'w').write(T); C = model.Board(p)

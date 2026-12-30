@@ -243,8 +243,9 @@ class Session:
             S.B.set_(i, None)
         return len(I)
 
-    def set(S, what, **kw):
+    def set(S, what=(), **kw):
         """change properties: set('t12ab', w=0.35) set(ids, net='GND') set('z3', prio=5, clr=.2, minw=.25, radius=.35, layers='F.Cu')"""
+        if not kw: return builtins_set(what)                                  # plain python set() in a script
         for i in S.ids(what):
             o = S.B.items[i]; k = dict(kw)
             if 'layer' in k: k['layers'] = tuple(S.lay(k.pop('layer')))
@@ -614,6 +615,28 @@ class Session:
         if g.geom_type != 'Polygon': raise ValueError('%s would fall into %d pieces' % (z.id, len(g.geoms)))
         r = S.corners(g, leg); S.B.set_(z.id, z.but(outline=r[0], holes=r[1:]))
 
+    def _square(S, g, side):
+        """odd-angle edges (more than 0.5 degrees off the compass) -> two octilinear legs outside or inside the polygon"""
+        if side not in ('out', 'in'): raise ValueError("square= is 'out' or 'in'")
+        g = shapely.geometry.polygon.orient(g); R = []; o = 1 if side == 'out' else -1
+        for r in [g.exterior] + list(g.interiors):
+            P = clean([tuple(p) for p in list(r.coords)[:-1]]); n = len(P); E = []            # a line per edge: (direction, point, index of the vertex it starts at)
+            for k in range(n):
+                a, b = P[k], P[(k + 1) % n]; u = unit(a, b); h = dir8(u); d = u[0] * h[1] - u[1] * h[0]; out_ = lambda p, q, m: (q[0] - p[0]) * (m[1] - p[1]) - (q[1] - p[1]) * (m[0] - p[0]) < 0   # right of travel is outside
+                if abs(d) < .009: E.append((h, a, k)); continue
+                if abs(d) * dist(a, b) < .3:                                      # nearly straight: one line through the outer (or inner) end
+                    E.append((h, b if out_(a, (a[0] + h[0], a[1] + h[1]), b) == (o > 0) else a, k)); continue
+                m = next((m for f in (True, False) for m in [join(a, b, f)[1]] if out_(a, b, m) == (o > 0)), None)
+                if m is None: E.append((u, a, k)); continue
+                E += [(unit(a, m), a, k), (unit(m, b), b, None)]
+            Q = []
+            for k in range(len(E)):
+                x = isect(E[k - 1][1], E[k - 1][0], E[k][1], E[k][0]); v = P[E[k][2]] if E[k][2] is not None else None
+                if x is not None and (v is None or dist(x, v) < 1): Q.append(rnd(x))
+                elif v is not None: Q.append(v)
+            R.append(clean(Q))
+        q = Polygon(R[0], R[1:]).buffer(0); ps = [p for p in fill.polys(q) if p.area > .05]; return ps[0] if len(ps) == 1 else unary_union(ps)
+
     def zpoly(S, z): return Polygon(z.d['outline'], z.d['holes'] or None).buffer(0)
     def zadd(S, z, pts=None, around=None, margin=.15, leg=None):
         """grow a zone by a polygon or by the hull around objects"""
@@ -624,17 +647,27 @@ class Session:
         z = S.it(z); g = S.zpoly(z); b = list(g.bounds); k = {'left': 0, 'top': 1, 'right': 2, 'bottom': 3}[side]; e = 1.2 * max((dist(p, q) for p, q in zip(z.d['outline'], z.d['outline'][1:] + z.d['outline'][:1]) if abs(p[k % 2] - q[k % 2]) > 1e-6 and abs(p[k % 2] - q[k % 2]) == abs(p[1 - k % 2] - q[1 - k % 2]) and min(abs(p[k % 2] - b[k]), abs(q[k % 2] - b[k])) < 1e-6), default=0)
         P = [tuple(to if j == k % 2 and abs(p[j] - b[k]) < 1e-6 else p[j] for j in (0, 1)) for p in z.d['outline']]; d = to - b[k]
         Q = [tuple(p[j] + d if j == k % 2 and abs(p[j] - b[k]) <= e + 1e-6 else p[j] for j in (0, 1)) for p in z.d['outline']]; g = Polygon(Q); S._zset(z, g if g.is_valid else Polygon(P).buffer(0), leg)
-    def zmerge(S, *zs, leg=None):
-        """same-net zones on the same layers -> one zone (the first keeps its id and gets the highest priority)"""
-        Z = [S.it(z) for z in zs]; a = Z[0]
+    def zmerge(S, *zs, leg=None, clr=None, close=2.5):
+        """same-net zones on the same layers -> one zone (the first keeps its id; highest priority, largest clearance unless clr= is given). close= longest cut corner that is squared where the zones meet, 0 = keep the notches"""
+        Z = [S.it(z) for z in zs]; a = Z[0]; cs = sorted({z.d['clr'] or 0 for z in Z}); mw = sorted({z.d['minw'] for z in Z}); clr = cs[-1] if clr is None else clr
+        if len(cs) > 1: print('zmerge %s: clearances differ (%s), using %s' % (a.id, ' '.join(map(ln, cs)), ln(clr)))
+        if len(mw) > 1: print('zmerge %s: minimum widths differ (%s), using %s' % (a.id, ' '.join(map(ln, mw)), ln(a.d['minw'])))
         if any(z.net != a.net or z.layers != a.layers for z in Z): raise ValueError('zones differ in net or layers')
         g = unary_union([S.zpoly(z) for z in Z]); g = g if g.geom_type == 'Polygon' else g.buffer(.026, join_style='mitre').buffer(-.026, join_style='mitre')
-        c = g.buffer(1, join_style='mitre').buffer(-1, join_style='mitre'); g = c.union(g) if c.geom_type == 'Polygon' and c.area < g.area * 1.05 + 1 else g   # no notches where cut corners met
+        if close:                                                             # cut corners that meet another of the zones are squared first, so no notch stays; other slots are left alone
+            for z in Z:
+                P = z.d['outline']; n = len(P); o = [S.zpoly(q) for q in Z if q is not z]
+                for k in range(n):
+                    a0, b, c, d = P[k - 1], P[k], P[(k + 1) % n], P[(k + 2) % n]
+                    if not .02 < dist(b, c) <= close or abs(turn(a0, b, c) - 45) > 3 or abs(turn(b, c, d) - 45) > 3: continue
+                    x = isect(b, unit(a0, b), c, unit(c, d)); t = Polygon([b, rnd(x), c]) if x is not None else None
+                    if t is not None and not g.contains(t.buffer(-.01)) and not g.contains(t.centroid) and any(q.distance(t) < .06 for q in o): g = unary_union([g, t])
         for z in Z[1:]: S.B.set_(z.id, None)
-        S.B.set_(a.id, a.but(prio=max(z.d['prio'] for z in Z))); S._zset(S.B.items[a.id], g, leg)
-    def zfix(S, *zs, leg=None, minw=None):
-        """135 degree corners and fillet on zones; minw= also sets the minimum width (0.25 is the house value, check that thin links survive)"""
-        for z in S.ids(list(zs)): i = S.it(z); S._zset(i, S.zpoly(i), leg); S.B.set_(z, S.B.items[z].but(smooth='fillet', radius=i.d['radius'] or .35, minw=minw or i.d['minw']))
+        S.B.set_(a.id, a.but(prio=max(z.d['prio'] for z in Z), clr=clr)); S._zset(S.B.items[a.id], g, leg)
+    def zfix(S, *zs, leg=None, minw=None, square=None):
+        """135 degree corners and fillet on zones; minw= also sets the minimum width (0.25 is the house value, check that thin links survive).
+        square='out' or 'in' also turns odd-angle edges into a straight and a 45 degree part, growing or shrinking the zone (without it they stay as drawn)"""
+        for z in S.ids(list(zs)): i = S.it(z); S._zset(i, S._square(S.zpoly(i), square) if square else S.zpoly(i), leg); S.B.set_(z, S.B.items[z].but(smooth='fillet', radius=i.d['radius'] or .35, minw=minw or i.d['minw']))
 
     def islands(S, net=None, layers=None, minarea=1.0, limit=20):
         """fill pieces without a pad or via, and outline area the fill cannot reach (fenced off by foreign copper)"""
@@ -669,37 +702,50 @@ class Session:
         S._out([x[1] for x in sorted(o)] or ['no neck under %s mm' % ln(width)], limit)
 
     # ================================================================ stitching grids (R21)
-    def stitch(S, net, area, pitch=1.5, origin=None, pattern='square', layers=None, nudge=.34, tag=None, dia=None, drill=None, minfill=2, dry=False):
+    def stitch(S, net, area, pitch=1.5, origin=None, pattern='square', layers=None, nudge=.34, tag=None, dia=None, drill=None, minfill=2, dry=False, avoid=None, keep=.15):
         """vias on one even grid inside `area` (box, polygon points or zone id). A blocked node is nudged up to nudge*pitch, else dropped. A second call with the same tag replaces the first grid.
+        pattern 'square', 'tri' or 'checker' (net='GND,+5V': the nets alternate like a chess board). avoid= pads/refs/points whose land stays free of vias by `keep` mm, also on the same net.
         A node counts only where the net's fill surrounds it on at least `minfill` layers (or on all of `layers`)."""
         dia = dia or S.defaults['dia']; drill = drill or S.defaults['drill']
         if tag and tag in S.tags:
             for i in S.tags[tag]:
                 if i in S.B.items: S.B.set_(i, None)
+        N = [n for x in ([net] if isinstance(net, str) else net) for n in ([x] if S.B.bynet(x) else x.split(','))]
+        if (pattern == 'checker') != (len(N) == 2): raise ValueError("pattern='checker' needs exactly two nets, the other patterns one")
+        off = []
+        for a in ([] if avoid is None else [avoid] if isinstance(avoid, str) or isinstance(avoid[0], (int, float)) else avoid):
+            o = S.obj(a) if isinstance(a, str) else None; off += [o.geom(l) for l in o.layers] if o is not None else [p.geom(l) for p in S.B.items.values() if p.k == 'P' and p.ref == a for l in p.layers] if isinstance(a, str) and a in S.B.fps else [Point(S.pt(a))]
+        off = unary_union(off).buffer(keep + dia / 2) if off else None
         z = S.obj(area) if isinstance(area, str) else None; G = S.zpoly(z) if z is not None else box(*area) if len(area) == 4 and not isinstance(area[0], (tuple, list)) else Polygon([S.pt(p) for p in area])
-        o = S.pt(origin) if origin is not None else (round(G.bounds[0] / pitch) * pitch, round(G.bounds[1] / pitch) * pitch); h = pitch * (math.sqrt(3) / 2 if pattern == 'tri' else 1); x0, y0, x1, y1 = G.bounds; F = {L: [fill.fillgeom(i, L) if i.d['fills'].get(L) else S.zpoly(i) for i in S.B.bynet(net) if i.k == 'Z' and not i.d.get('teardrop') and L in i.layers] for L in S.B.cu}; F = {L: unary_union(v) for L, v in F.items() if v}
-        for g in F.values(): shapely.prepare(g)
-        need = S.lay(layers) if layers else None; ex = [i.at for i in S.B.bynet(net) if i.k == 'V']; out = []; st = dict(placed=0, nudged=0, there=0, nofill=0, blocked=0); why = {}
-        def ok(p):
+        o = S.pt(origin) if origin is not None else (round(G.bounds[0] / pitch) * pitch, round(G.bounds[1] / pitch) * pitch); h = pitch * (math.sqrt(3) / 2 if pattern == 'tri' else 1); x0, y0, x1, y1 = G.bounds
+        def fills(net):
+            F = {L: [fill.fillgeom(i, L) if i.d['fills'].get(L) else S.zpoly(i) for i in S.B.bynet(net) if i.k == 'Z' and not i.d.get('teardrop') and L in i.layers] for L in S.B.cu}; F = {L: unary_union(v) for L, v in F.items() if v}
+            for g in F.values(): shapely.prepare(g)
+            return F
+        FF = {n: fills(n) for n in N}
+        need = S.lay(layers) if layers else None; ex = [i.at for n in N for i in S.B.bynet(n) if i.k == 'V']; out = []; st = dict(placed=0, nudged=0, there=0, nofill=0, blocked=0); why = {}
+        def ok(p, net):
+            F = FF[net]
             d = Point(p).buffer(dia / 2 + .02); n = [L for L, g in F.items() if g.contains(d)]
             if (need and not set(need) <= set(n)) or len(n) < minfill: return 'nofill'
-            if any(dist(p, q) < pitch * .75 for q in ex + out): return 'near'
+            if off is not None and off.contains(Point(p)): return 'land'
+            if any(dist(p, q) < pitch * .75 for q in ex + [v[1] for v in out]): return 'near'
             b = route.via_block(S.B, S.R, net, p, dia, drill); return b and b[0]
         for r in range(math.floor((y0 - o[1]) / h), math.ceil((y1 - o[1]) / h) + 1):
             for k in range(math.floor((x0 - o[0]) / pitch) - 1, math.ceil((x1 - o[0]) / pitch) + 1):
                 p = (o[0] + (k + (.5 if pattern == 'tri' and r % 2 else 0)) * pitch, o[1] + r * h)
                 if not G.contains(Point(p).buffer(dia / 2)): continue
                 if any(dist(p, q) < pitch * .5 for q in ex): st['there'] += 1; continue
-                e = ok(p); q = p
+                m = N[(r + k) % 2] if len(N) == 2 else N[0]; e = ok(p, m); q = p
                 if e and e != 'nofill' and nudge:
                     for d in np.arange(.05, nudge * pitch + 1e-9, .05):
-                        c = [q2 for t in range(8) if ok(q2 := rnd((p[0] + d * math.cos(t * math.pi / 4), p[1] + d * math.sin(t * math.pi / 4)))) is None]
+                        c = [q2 for t in range(8) if ok(q2 := rnd((p[0] + d * math.cos(t * math.pi / 4), p[1] + d * math.sin(t * math.pi / 4))), m) is None]
                         if c: q, e = c[0], None; st['nudged'] += 1; break
                 if e: st['nofill' if e == 'nofill' else 'blocked'] += 1; why[e] = why.get(e, 0) + 1; continue
-                out.append(rnd(q)); st['placed'] += 1
-        I = [] if dry else [S.B.add_via(net, p, dia, drill).id for p in out]
+                out.append((m, rnd(q))); st['placed'] += 1
+        I = [] if dry else [S.B.add_via(m, p, dia, drill).id for m, p in out]
         if tag: S.tags[tag] = I
-        print('stitch %s %s %.3f: %s%s' % (net, pattern, pitch, ' '.join('%s %d' % v for v in st.items()), ' | blockers ' + ' '.join('%s x%d' % v for v in sorted(why.items(), key=lambda v: -v[1]) if v[0] not in ('nofill', 'near'))[:160] if why else '')); return I
+        print('stitch %s %s %.3f: %s%s' % ('/'.join(N), pattern, pitch, ' '.join('%s %d' % v for v in st.items()), ' | blockers ' + ' '.join('%s x%d' % v for v in sorted(why.items(), key=lambda v: -v[1]) if v[0] not in ('nofill', 'near'))[:160] if why else '')); return I
 
     # ================================================================ repeated cells
     def _inv(S, f): a = math.radians(-f.rot); c, s = math.cos(a), math.sin(a); return lambda p: rnd(((p[0] - f.x) * c + (p[1] - f.y) * s, -(p[0] - f.x) * s + (p[1] - f.y) * c))
@@ -951,7 +997,7 @@ class Session:
         tset = set(touched) | gone | mvf; fixed = [k for k in S.known if (k[2] in tset or k[-1] in tset) and k not in vk and k[2] is not None]
         reject = bool(new) and not allow
         bx = S._boxes(tx); cut = []
-        old_open = {}; nets = {i.net for a, b in geo_.values() for i in (a, b) if i is not None and i.net}
+        old_open = {}; old_c = {}; nets = {i.net for a, b in geo_.values() for i in (a, b) if i is not None and i.net}
         if len(geo_) > 60 and sum(v[1] is not None and v[1].k == 'Z' for v in geo_.values()) > 40: estimate = False; S.stale |= {z.id for z in S.B.of('Z') if any(l in bx for l in z.layers)}; rep.append('many zones at once: no fill estimate and no connection check, run fill() then opens()')
         if estimate and bx:
             S.B.tx = {}; old = {}
@@ -977,7 +1023,7 @@ class Session:
         if st: rep.append('style: ' + '; '.join(st[:6]) + (' ... +%d' % (len(st) - 6) if len(st) > 6 else ''))
         hard = [s for s in st if s.startswith('R1 ') and 'not octi' in s and any(s.split()[1] == k and geo_[k][0] is None for k in geo_)]
         if hard and not allow: reject = True; rep[-1] += '  <- illegal geometry'
-        if estimate:
+        if estimate and bx:
             new_c = {n: S.clusters(n) for n in sorted(nets)}; oc = []
             for n, c in new_c.items():
                 w = {i: k for k, g in enumerate(c) for i in g}; split = any(len({w[i] for i in g if i in w and S.B.items[i].k in 'PV'}) > 1 for g in old_c.get(n, ()))
@@ -1111,4 +1157,4 @@ class Session:
         n['rules'] = S.rules_; n.update(S=S, B=S.B, math=math, pt=S.pt, ids=S.ids, defaults=S.defaults); S._text0 = getattr(S, '_text0', S.B.text); return n
 
 
-from builtins import all as builtins_all                                      # noqa: E402  (fill() has a parameter named all)
+from builtins import set as builtins_set, all as builtins_all                                      # noqa: E402  (fill() has a parameter named all)
