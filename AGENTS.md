@@ -15,6 +15,7 @@ PURPOSE: authoritative, measured spec of Anhad Sawhney's hand PCB layout/routing
 7. `skill/anhad-pcb-style/references/tooling.md` — MCP/CLI stack
 7a. skill/anhad-pcb-style/references/pcbdesk.md — tools/desk.py, the default tool for editing a board (tracks, zones, bundles, cells; checks and pictures built in; push into pcbnew)
 7b. `skill/anhad-pcb-style/references/routing_tools.md` — `tools/pcbtool.py` routing/editing toolkit (router, fanouts, buses, check, islands, irdrop, DRC, renders, question packs)
+7c. `skill/anhad-pcb-style/references/functional_audit.md` — unified non-aesthetic pre-fab checklist (ERC/DRC, power, digital, BOM, DFA, DFM, PI, SI/EMC, system); one agent per domain letter
 8. `skill/anhad-pcb-style/references/evolution.md` — evidence/trend; resolve ambiguity toward the latest boards
 
 ## Repo layout
@@ -28,3 +29,7 @@ PURPOSE: authoritative, measured spec of Anhad Sawhney's hand PCB layout/routing
 - Do not learn STYLE from AI-generated material (LEDJacket schematics; LEDJacket CentralController inner layers + non-baseline copper; LEDJacket Mezzanine). Process evidence is separate: `references/routing_method.md` compares two agent runs on the Mezzanine and is about method, not about what his hand looks like.
 - Keep files LLM-dense (tables, rule IDs, numbers); no prose padding.
 - Toolkit changes: run `python3 -m pytest -q skill/anhad-pcb-style/tools/tests` (fixtures: copies of LEDJacket CC/MZ boards in /tmp/fx, /tmp/cc, /tmp/mz; tests skip if missing). Agents may commit/push to main freely (Anhad 2026-12-19).
+
+## Audit agents
+- Style critic (aesthetics + his spacing conventions, read-only, Opus): `.claude/agents/pcb-style-critic.md`. In Claude Code started in this repo: "use the pcb-style-critic agent on <board.kicad_pcb>, output to <folder>". Elsewhere: give the file's body as the agent prompt.
+- Functional audit: `references/functional_audit.md`, domains A to I, one agent each, same report format.
