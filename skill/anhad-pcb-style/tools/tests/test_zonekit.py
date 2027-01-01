@@ -106,6 +106,7 @@ def test_voronoi_divides_the_layer(tmp_path):
     B = vias(tmp_path, NET, [(6, 5), (13, 10)]); V = voronoi.Vor(B, {'nets': '/[ABD]', 'gap': .15, 'neck': .3}); assert not V.warn
     R = regions(V); assert set(R) == set(NET)
     for n, ps in V.poly.items(): assert len(ps) == 1 and all(ps[0].contains(Point(p)) for p in NET[n])
+    for k, n in enumerate(V.order): R[n] = R[n].difference(unary_union([R[m].buffer(.15) for m in V.order[:k]]))                  # the higher zone draws the border
     for a, b in itertools.combinations(R, 2): assert R[a].distance(R[b]) > .15 - 1e-3
     assert unary_union(list(R.values())).area > .93 * V.dom.area and all(h in NET for h in V.host.values()) and min(V.W.values()) > .3
 
@@ -158,8 +159,8 @@ def test_few_vertices_same_copper(tmp_path):
 def test_outline_fewer():
     c = [(0, 0), (4, 0), (4, 1), (5, 1.5), (5, 2), (4, 2.5), (4, 4), (2, 4.002), (0, 4)]; r = outline.fewer(c, box(3.9, .5, 6, 3), .1); assert len(r) == 4                          # the bulge lies in the free area, one point is collinear
     assert len(outline.fewer(c, Polygon(), .1)) == 8
-    A, B = Polygon([(0, 0), (5, 0), (5, 1), (4, 1.02), (3, .98), (2, 1.02), (0, 1)]), Polygon([(0, 1), (2, 1.02), (3, .98), (4, 1.02), (5, 1), (5, 3), (0, 3)]); q = outline.chains({'a': A, 'b': B}, .05)
-    assert sum(len(g.exterior.coords) - 1 for g in q.values()) == 8 and q['a'].intersection(q['b']).area < 1e-9 and abs(q['a'].union(q['b']).area - 15) < 1e-6
+    A, B = Polygon([(0, 0), (5, 0), (5, 1), (4, 1.02), (3, .98), (2, 1.02), (0, 1)]), Polygon([(0, 1), (2, 1.02), (3, .98), (4, 1.02), (5, 1), (5, 3), (0, 3)]); q, L = outline.chains({'a': A, 'b': B}, .05)
+    assert sum(len(g.exterior.coords) - 1 for g in q.values()) == 8 and [w for w, _ in L] == [['a', 'b']] and q['a'].intersection(q['b']).area < 1e-9 and abs(q['a'].union(q['b']).area - 15) < 1e-6
 
 
 def test_pools_foreign_place(tmp_path):
@@ -174,3 +175,25 @@ def test_pools_foreign_place(tmp_path):
 
 def test_voronoi_few_vertices(tmp_path):
     V = voronoi.Vor(vias(tmp_path, NET), {'nets': '/[ABD]'}); V.apply(); assert sum(a for a, _ in V.vert) <= 40, V.vert
+
+
+def test_voronoi_priorities_and_straight_borders(tmp_path):
+    N = {'/A': [(2 + 2 * k, 3 + .2 * (k % 2)) for k in range(9)], '/B': [(2 + 2 * k, 8 + .2 * (k % 2)) for k in range(9)], '/D': [(2 + 2 * k, 13) for k in range(9)]}; V = voronoi.Vor(vias(tmp_path, N), {'nets': '/[ABD]'}); V.apply()
+    assert max(a for a, _ in V.vert) <= 8, V.vert; assert voronoi.Vor(V.B, {'nets': '/[ABD]', 'lowest': '/D'}).order[-1] == '/D'; assert len({z.d['prio'] for z in V.B.of('Z')}) == 3 and set(V.order) == set(N)                           # wiggles of 0.2 mm vanish
+    done = []
+    for n in V.order:                                                         # what the filler leaves: gap kept, own vias in one piece
+        g = unary_union(V.poly[n]).intersection(V.dom).difference(unary_union([d.buffer(V.g) for d in done])); assert all(g.covers(Point(p).buffer(.2)) for p in N[n]) and len(Z.parts(g.buffer(-.1))) == 1; done.append(g)
+    assert unary_union(done).area > .95 * V.dom.area
+
+
+def test_straight_line_has_few_corners():
+    x = np.linspace(0, 10, 60); l = LineString(np.column_stack([x, .1 * np.sin(4 * x)])); r = outline.straight(l, box(-1, -1, 11, 1), .15); assert len(r.coords) <= 3 and r.coords[0] == l.coords[0]
+    r = outline.straight(l, box(-1, -1, 11, 1).difference(Point(5, 0).buffer(.12)), .3); assert r.distance(Point(5, 0)) >= .11 and len(r.coords) <= 5
+
+
+def test_pools_in_pad(tmp_path):
+    B, T = solve(tmp_path, 'json'); T.apply(); C = copper(T)
+    for n in COL: z = next(z for z in B.of('Z') if z.net == n); z.d['fills'] = {'F.Cu': [list(p.exterior.coords) for p in Z.parts(C[n])]}
+    P = pools.Pools(B, {'nets': '/C\\d', 'avoid': [[0, 0, W, H]], 'in_pad': '/C[05]$'}); assert not P.solve()
+    P = pools.Pools(B, {'nets': '/C\\d', 'in_pad': '/C[05]$'}); P.cand['/C0'] = []; P.cand['/C5'] = []; r = P.in_pad(P.solve()); assert set(r) == set(COL) and set(P.pad) == {'/C0', '/C5'}
+    assert all(any(math.dist(p.at, r[n][1:3]) < 1e-6 for p in B.of('P') if p.net == n) for n in P.pad)

@@ -17,7 +17,7 @@ class Pools:
         P.hm = g('hole_to_micro', .25); P.emin = g('edge_min', .4); P.epref = g('edge', .5); P.pg = g('pad_gap', .05); P.step = g('step', .05); P.warn = []
         fl = Z.fills(B, P.layer); pat = g('nets') or ['.']; P.nets = [n for n in sorted(fl) if n and Z.match(pat, n)]; P.fill = fl
         P.old = [v for v in B.of('V') if v.d['vtype'] == 'through' and v.net in P.nets and g('replace', True)]; gone = {v.id for v in P.old}
-        P.sag = {}; P.memo = {}; P.loose = set(); P.gone = gone; P.back = g('keep_off', ['F.Cu', 'B.Cu']); P.host = {}; P.cand = {n: P.points(n, gone) for n in P.nets}; fo = g('foreign')
+        P.sag = {}; P.memo = {}; P.pad = {}; P.loose = set(); P.gone = gone; P.back = g('keep_off', ['F.Cu', 'B.Cu']); P.host = {}; P.cand = {n: P.points(n, gone) for n in P.nets}; fo = g('foreign')
         if fo:
             P.nets = sorted(set(P.nets) | {i.net for i in B.of('P') if P.layer in i.layers and Z.match(fo, i.net) and Z.match(pat, i.net)})
             for n in P.nets:
@@ -37,7 +37,7 @@ class Pools:
         for i in B.of('PVG' + ('T' if P.sp.get('tracks') else '')):
             if i.id in gone or i.k == 'G' and not i.d.get('cu'): continue
             own = i.net == n
-            if i.k == 'P' and (relax == 'parts' and P.layer not in i.layers or relax == 'own pad' and own): continue
+            if i.k == 'P' and (relax == 'parts' and P.layer not in i.layers or relax == 'own pad' and own or relax == 'in pad' and own and P.layer in i.layers): continue
             if i.k == 'P':
                 for l in i.layers: bad.append(i.geom(l).buffer(P.r + (P.pg if own else max(P.clr, P.pg, P.hc + P.h - P.r)) if (l in P.back or not own) else 0))
                 if i.d['hole']: bad.append(i.d['hole'][0].buffer(i.d['hole'][1] + P.hh + P.h))
@@ -101,6 +101,30 @@ class Pools:
             if len(keep) >= 12: break
         return keep + loose
 
+    def in_pad(P, res):
+        """nets still without a place take the centre of one of their own pads on this layer, if it is clear of the pads behind, holes and other vias; turned twins get the same pad when both can"""
+        B = P.B; todo = [n for n in P.nets if n not in res and P.sp.get('in_pad') and Z.match(P.sp['in_pad'], n)]; C = {}; c0 = B.outline.centroid; mid = (c0.x, c0.y); used = [c[1:3] for c in res.values()]; sep = max(2 * P.r + P.clr, 2 * P.h + P.hh) - 1e-6; room = B.outline.buffer(-P.emin)
+        for n in todo:
+            bad = P.blocked(n, P.gone, 'in pad'); tg = P.target(n); C[n] = []
+            for i in B.of('P'):
+                if i.net != n or P.layer not in i.layers: continue
+                q = Point(i.at)
+                if room.covers(q) and not bad.intersects(q): C[n].append((min((math.dist(i.at, t) for t in tg), default=0) if tg else 0, i.at, i.id, float(B.edge.distance(q)), float(i.geom(P.layer).boundary.distance(q))))
+            C[n].sort()
+        free = lambda *p: all(math.dist(a, b) >= sep for k, a in enumerate(p) for b in used + list(p[:k]))
+        def take(n, c): used.append(c[1]); res[n] = (0.0, *c[1], c[4], c[0], c[3]); P.pad[n] = c[2]
+        pairs = sorted((a[0] + b[0], n, m, a, b) for n in todo for m in todo if n < m for a in C[n] for b in C[m] if math.dist((2 * mid[0] - a[1][0], 2 * mid[1] - a[1][1]), b[1]) < .02)
+        score = {}                                                            # the twin of a net is the net that shares most turned pads
+        for _, n, m, a, b in pairs: score[n, m] = score.get((n, m), 0) + 1
+        for _, n, m, a, b in pairs:
+            if n not in res and m not in res and score[n, m] == max(v for k, v in score.items() if n in k or m in k) and free(a[1], b[1]): take(n, a); take(m, b)
+        for n in todo:
+            if n not in res:
+                c = next((c for c in C[n] if free(c[1])), None)
+                if c: take(n, c)
+                else: P.warn.append('%s: no own pad is free for a via either' % n)
+        P.warn = [w for w in P.warn if not any(w.startswith(('no legal place in %s;' % n, 'no legal place in %s ' % n)) or w == 'no legal place in %s' % n or w.startswith('no via for %s:' % n) for n in P.pad)]; return res
+
     def untangle(P, res, sp):
         """a via in a foreign pool may cut the other layer in two: try its other places until the links of that layer (spec of `voronoi`) cross nothing"""
         from . import voronoi as vo
@@ -145,13 +169,13 @@ class Pools:
 
 
 def run(B, spec, out, kicad=True):
-    P = Pools(B, spec); res = P.solve(); w = spec.get('write', True); inner = (spec.get('_all') or {}).get('voronoi')
+    P = Pools(B, spec); res = P.in_pad(P.solve()); w = spec.get('write', True); inner = (spec.get('_all') or {}).get('voronoi')
     if w and inner and any((n, *c[1:3]) in P.host for n, c in res.items()): P.untangle(res, {**spec['_all'], **inner})
     elif w: P.write(res)
     show = spec.get('show', 3); o = ['%d nets, %d vias placed; room = via centre to the edge of its own copper' % (len(P.nets), len(res))]
     for n in P.nets:
         c = res.get(n)
-        if c: o.append('%-12s (%.3f, %.3f) room %.2f, target %.1f, edge %.2f%s' % (n.split('/')[-1], *c[1:], ''.join('; or (%.2f, %.2f) room %.2f' % k[1:4] for k in P.cand[n][:show] if k != c)) + (' | in the pool of ' + P.host[(n, *c[1:3])].split('/')[-1] if (n, *c[1:3]) in P.host else ''))
+        if c: o.append('%-12s (%.3f, %.3f) room %.2f, target %.1f, edge %.2f%s' % (n.split('/')[-1], *c[1:], ''.join('; or (%.2f, %.2f) room %.2f' % k[1:4] for k in P.cand[n][:show] if k != c and n not in P.pad)) + (' | in the pool of ' + P.host[(n, *c[1:3])].split('/')[-1] if (n, *c[1:3]) in P.host else '') + (' | in pad ' + P.pad[n] if n in P.pad else ''))
     o += ['! %s: no pool wide enough, the ring takes %.2f mm from a neighbour (run tangent again with vias=true)' % (n, m) for n, m in P.sag.items() if m > 0 and n in res and (n, *res[n][1:3]) not in P.host]
     o += ['! %s: its via takes the wide way of %s at %s, which keeps only a slot of minimum width there (it has such slots elsewhere)' % (n, P.host[(n, *c[1:3])], Z.at(c[1:3])) for n, c in res.items() if (n, *c[1:3]) in P.loose]
     o += ['! ' + w for w in P.warn]

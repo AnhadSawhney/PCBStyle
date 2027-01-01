@@ -69,19 +69,51 @@ def fewer(c, free, R, tol=.005, inside=None, reach=3.0):
     return [tuple(round(float(x), 4) for x in p) for p in V]
 
 
-def chains(regions, tol):
-    """Partition with straight borders: every border between two junctions is one polyline within `tol`, the same for both sides. regions {name: polygon}"""
+def straight(l, room, tol, step=.2, off=5):
+    """line with the fewest corners between the ends of l: every segment stays inside `room` and within tol of l. Shortest chain over points beside l"""
+    l = l.simplify(.004); full = l.buffer(tol, 4).intersection(room).union(l.buffer(1e-3, 1)).simplify(4e-4); shapely.prepare(full); n = max(2, int(math.ceil(l.length / step))); s = np.linspace(0, l.length, n + 1); P = shapely.get_coordinates(shapely.line_interpolate_point(l, s)); e = min(.3, l.length / 4)
+    T = shapely.get_coordinates(shapely.line_interpolate_point(l, np.minimum(s + e, l.length))) - shapely.get_coordinates(shapely.line_interpolate_point(l, np.maximum(s - e, 0))); T /= np.maximum(np.hypot(*T.T), 1e-9)[:, None]; N = np.column_stack([-T[:, 1], T[:, 0]])
+    d = np.linspace(-.95, .95, off) * tol; Q = (P[:, None] + N[:, None] * d[None, :, None]).reshape(-1, 2); lev = np.repeat(np.arange(n + 1), off); ok = shapely.covers(full, shapely.points(Q)) & (lev > 0) & (lev < n)
+    Q = np.vstack([P[:1], Q[ok], P[-1:]]); lev = np.concatenate([[0], lev[ok], [n]]); dev = np.concatenate([[0], np.abs(np.tile(d, n + 1))[ok], [0]]); m = len(Q); best = np.full(m, 1e9); best[0] = 0; prev = np.zeros(m, int)
+    done = np.zeros(m, bool); front = np.array([0])                           # breadth first: one more segment per round
+    for k in range(1, 400):
+        done[front] = True; a, b = [], []
+        for i in front: j = np.where(~done & (lev > lev[i]))[0]; a.append(np.full(len(j), i)); b.append(j)
+        if not a: break
+        a, b = np.concatenate(a), np.concatenate(b)
+        if not len(a): break
+        for f in (.5, .25, .75, .12, .88): g = shapely.covers(full, shapely.points(Q[a] + (Q[b] - Q[a]) * f)); a, b = a[g], b[g]                # cheap tests first
+        if not len(a): break
+        g = shapely.covers(full, shapely.linestrings(np.stack([Q[a], Q[b]], 1))); a, b = a[g], b[g]; w = best[a] + np.hypot(*(Q[a] - Q[b]).T) + dev[b]; o = np.argsort(w); new = []
+        for i in o:
+            if best[b[i]] > 1e8: best[b[i]] = w[i]; prev[b[i]] = a[i]; new.append(b[i])
+        if best[-1] < 1e8 or not new: break
+        front = np.array(new)
+    if best[-1] > 1e8: return l
+    o = [m - 1]
+    while o[-1]: o.append(prev[o[-1]])
+    return shapely.LineString(Q[o[::-1]])
+
+
+def chains(regions, tol, block=None, memo=None):
+    """Partition with straight borders: every border between two junctions is one polyline with few corners, within tol, the same for both sides, outside `block`. regions {name: polygon}; tol a number or a function of the border.
+    `memo` keeps solved borders between calls with the same regions. Returns (regions, [(names, line)])"""
     from shapely.ops import linemerge, polygonize, unary_union
-    R = {n: shapely.set_precision(g, 1e-4) for n, g in regions.items()}; U = unary_union([g.boundary for g in R.values()]); m = linemerge(U) if U.geom_type != 'LineString' else U; L = list(m.geoms) if hasattr(m, 'geoms') else [m]; S = []
-    for i, l in enumerate(L):
-        if l.is_ring: q = np.array(l.coords); l = shapely.LineString(q)
-        S.append(l.simplify(tol))
-    for t in (tol / 2, tol / 4, tol / 10, 0):                                 # borders that now touch each other go back a little
-        tr = shapely.STRtree(S); bad = {i for i, l in enumerate(S) if not l.is_simple or any(j != i and not l.touches(S[j]) for j in tr.query(l, predicate='intersects'))}
+    R = {n: shapely.set_precision(g, 1e-4) for n, g in regions.items()}; U = unary_union([g.boundary for g in R.values()]); m = linemerge(U) if U.geom_type != 'LineString' else U; L = list(m.geoms) if hasattr(m, 'geoms') else [m]
+    out = unary_union(list(R.values())).boundary.buffer(1e-3); names = list(R); tr = shapely.STRtree([R[n] for n in names]); S = []; who = []; T = []; b = unary_union(list(R.values())).buffer(.01); b = b.difference(block) if block is not None else b
+    memo = {} if memo is None else memo
+    def fit(i, t):
+        if (i, t) not in memo: memo[i, t] = straight(L[i], b, t)
+        return memo[i, t]
+    for h, l in enumerate(L):
+        q = l.interpolate(.5, normalized=True); who.append(sorted(names[i] for i in tr.query(q.buffer(2e-3), predicate='intersects'))[:2]); T.append(tol(l) if callable(tol) else tol)
+        S.append(l.simplify(min(T[-1], .005)) if out.covers(q) else l.simplify(T[-1] / 3) if l.is_ring else fit(h, T[-1]))
+    for k in range(5):                                                        # borders that now touch each other go back a little
+        st = shapely.STRtree(S); bad = {i for i, l in enumerate(S) if not l.is_simple or any(j != i and not l.touches(S[j]) for j in st.query(l, predicate='intersects'))}
         if not bad: break
-        for i in bad: S[i] = L[i].simplify(t) if t else L[i]
-    out = {n: [] for n in R}
+        for i in bad: T[i] *= .5; S[i] = L[i] if k > 2 else L[i].simplify(T[i]) if out.covers(L[i].interpolate(.5, normalized=True)) or L[i].is_ring else fit(i, T[i])
+    got = {n: [] for n in R}
     for f in polygonize(unary_union(S)):
         a = {n: f.intersection(g).area for n, g in R.items() if f.intersects(g)}; n = max(a, key=a.get, default=None)
-        if n is not None and a[n] > .3 * f.area: out[n].append(f)
-    return {n: unary_union(f) for n, f in out.items() if f}
+        if n is not None and a[n] > .3 * f.area: got[n].append(f)
+    return {n: unary_union(f) for n, f in got.items() if f}, [(w, l) for w, l in zip(who, S) if len(w) == 2]

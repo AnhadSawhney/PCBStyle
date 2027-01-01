@@ -2,7 +2,7 @@
 1 links: each net's vias joined by short lines, straight where nothing is in the way; no line crosses a line of another net (rip-up and retry)
 2 sites: attached vias grow from radius 0, unattached vias from the radius of their clearance hole; equal growth = additively weighted Voronoi. An unattached via goes to the host that keeps the widest neck
 3 a net whose sites alone do not hold together also gets its link as a site (reported)
-4 borders: bisectors straightened within a tolerance, each zone pulled back by half the gap, corners rounded by KiCad's fillet; equal priority, nothing overlaps"""
+4 borders: bisectors straightened within a tolerance, each zone pulled back by half the gap, corners rounded by KiCad's fillet; the higher zone draws a border, the lower one lies under it"""
 import math
 from collections import defaultdict
 import numpy as np, shapely
@@ -10,13 +10,13 @@ from scipy.spatial import Voronoi as SV
 from shapely.geometry import LineString, MultiLineString, Point, Polygon
 from shapely.ops import linemerge, unary_union
 from . import common as Z
-from .outline import chains, fewer
+from .outline import chains, fewer, poly
 from .tangent import clean, densify, opened
 
 
 class Vor:
     def __init__(V, B, sp, near=None):
-        g = sp.get; V.B, V.sp = B, sp; V.layer = Z.layername(B, g('layer', 'In1.Cu')); V.g = g('gap', .1); V.edge = g('edge', .3); V.neck = g('neck', .25); V.tol = g('straighten', .05); V.warn = []; V.note = []
+        g = sp.get; V.B, V.sp = B, sp; V.layer = Z.layername(B, g('layer', 'In1.Cu')); V.g = g('gap', .1); V.edge = g('edge', .3); V.neck = g('neck', .25); V.tol = g('straighten', .15); V.rad = g('radius', .5); V.warn = []; V.note = []
         an = [i for i in B.of('PV') if V.layer in i.layers and (i.k == 'V' or i.d['hole'] or len(i.layers) < 3)]; pat = g('nets'); cnt = defaultdict(list)
         for i in an: cnt[i.net].append(i)
         V.nets = sorted(n for n in cnt if n and (Z.match(pat, n) if pat else len(cnt[n]) > 1)); V.own = {n: cnt[n] for n in V.nets}; V.free = [i for i in an if i.net not in V.own]; V.an = an
@@ -56,7 +56,7 @@ class Vor:
         for d in V.parts:
             own = {n: [i for i in V.own[n] if i.core.intersects(d)] for n in V.nets}; own = {n: v for n, v in own.items() if len(v) > 1}
             if own:
-                t = V.twin(solved, d, own) if V.sp.get('twins', True) else None; l, b = V.route_part(d, own, t); bad += b; solved.append((d, l))
+                V.sp['_wide'] = min([.4] + [V.channel(V.spread(x)) for _, x in solved]) if V.sp.get('twins', True) else .25; t = V.twin(solved, d, own) if V.sp.get('twins', True) else None; l, b = V.route_part(d, own, t); bad += b; solved.append((d, l))
                 for n in l: L[n] += l[n]
         return dict(L), bad
 
@@ -83,6 +83,7 @@ class Vor:
     def route_part(V, dom, own, twin=None):
         from skimage.graph import MCP_Geometric
         import random, time
+        if twin and V.channel(V.spread(twin)) >= .9 * V.sp.get('_wide', .25): V.note.append('one part has the links of its twin'); return twin, []
         h = V.sp.get('grid', .1); x0, y0, x1, y1 = dom.bounds; nx, ny = int((x1 - x0) / h) + 2, int((y1 - y0) / h) + 2; X, Y = np.meshgrid(x0 + np.arange(nx) * h, y0 + np.arange(ny) * h); Q = shapely.points(X.ravel(), Y.ravel()); inside = shapely.intersects(dom.buffer(-V.neck / 2), Q).reshape(ny, nx)
         cell = lambda p: (min(ny - 1, max(0, round((p[1] - y0) / h))), min(nx - 1, max(0, round((p[0] - x0) / h)))); pt = lambda c: (x0 + c[1] * h, y0 + c[0] * h); dist = lambda g: shapely.distance(Q, g).reshape(ny, nx)
         an = [i for i in V.an if i.core.distance(dom) < 1]; near = {i.id: np.hypot(X - i.at[0], Y - i.at[1]) - math.sqrt(i.geom(V.layer).area / math.pi) for i in an}; need = V.g + V.neck / 2; lane = V.g + V.neck; base = {}; wall = {}; grown = dom.buffer(1e-3)
@@ -134,11 +135,11 @@ class Vor:
         if good:                                                              # of the shortest solutions the one with the widest channels
             pick = []
             for l, L in sorted(good, key=lambda t: t[0]):
-                if all(abs(l - k[0]) > .05 for k in pick) and len(pick) < V.sp.get('compare', 5) and l < 1.15 * min(g[0] for g in good): pick.append((l, L))
+                if all(abs(l - k[0]) > .05 for k in pick) and len(pick) < V.sp.get('compare', 4) and l < 1.15 * min(g[0] for g in good): pick.append((l, L))
             if twin: pick.append((0, twin))
             score = [(round(min(V.channel(V.spread(L)), V.sp.get('channel', .4)), 2), -l) for l, L in pick]; 
             if twin and score[-1][0] >= .9 * max(score)[0]: V.note.append('one part has the links of its twin'); return twin, []
-            return pick[max(range(len(pick)), key=lambda k: score[k])][1], []
+            top = max(score)[0]; return next(L for (c, _), (_, L) in zip(score, pick) if c >= .9 * top), []              # channels nearly as wide: the shortest
         return best[1], best[2]
 
     def channel(V, L):
@@ -149,12 +150,12 @@ class Vor:
         return min(d)
 
 
-    def spread(V, L, it=60):
+    def spread(V, L, it=45):
         """links pushed apart until every channel is shared evenly; ends stay on their vias"""
         D = V.sp.get('spread', .7)
         if not D or not L: return L
         from scipy.spatial import cKDTree
-        g0 = {n: unary_union(ls) for n, ls in L.items()}; C = [(n, np.array(densify(list(l.coords), .12), float)) for n, ls in L.items() for l in ls]; fix = {n: cKDTree([i.at for i in V.own[n]] + [p for l in ls for p in l.coords if sum(math.dist(p, q) < 1e-6 for m in ls for q in m.coords) > 1]) for n, ls in L.items()}; held = [fix[n].query(c)[0] < 1e-6 for n, c in C]
+        g0 = {n: unary_union(ls) for n, ls in L.items()}; C = [(n, np.array(densify(list(l.coords), .2), float)) for n, ls in L.items() for l in ls]; fix = {n: cKDTree([i.at for i in V.own[n]] + [p for l in ls for p in l.coords if sum(math.dist(p, q) < 1e-6 for m in ls for q in m.coords) > 1]) for n, ls in L.items()}; held = [fix[n].query(c)[0] < 1e-6 for n, c in C]
         for h in held: h[0] = h[-1] = True
         vp = np.array([i.at for i in V.an]); vn = np.array([i.net for i in V.an]); vr = np.array([0 if i.net in V.own else math.sqrt(i.geom(V.layer).area / math.pi) + V.g for i in V.an]); rim = V.dom.boundary
         for _ in range(it):
@@ -170,8 +171,7 @@ class Vor:
             C = new
         out = defaultdict(list)
         for n, c in C: out[n].append(LineString(c))
-        G = {n: unary_union(l) for n, l in out.items()}; wall = lambda n: unary_union([i.geom(V.layer) for i in V.an if i.net != n])
-        ok = lambda G: sum(G[a].intersects(G[b]) for a in G for b in G if a < b) + sum(G[n].intersects(wall(n)) for n in G)
+        G = {n: unary_union(l) for n, l in out.items()}; vg = np.array([i.geom(V.layer) for i in V.an]); ok = lambda G: sum(G[a].intersects(G[b]) for a in G for b in G if a < b) + sum(shapely.intersects(G[n], vg[vn != n]).any() for n in G)
         return dict(out) if ok(G) <= ok(g0) else L
 
     # ---------------------------------------------------------------- partition
@@ -229,28 +229,46 @@ class Vor:
         V.borders()
 
     # ---------------------------------------------------------------- outlines
+    def narrow(V, n, g):
+        """(neck, where) of net n with the corners rounded, per part the narrowest"""
+        hol = [i.geom(V.layer).buffer(V.g) for i in V.an if i.net != n and i.core.distance(g) < .5]; c = unary_union([poly(list(p.exterior.coords)[:-1], V.rad) for p in Z.parts(g.buffer(-V.g / 2, join_style='mitre', mitre_limit=3))]).intersection(V.dom); c = c.difference(unary_union(hol)) if hol else c; out = (9.0, None)
+        for d in V.parts:
+            a = [i.geom(V.layer) for i in V.own[n] if i.core.intersects(d)]
+            if len(a) > 1: w = Z.neck(unary_union([c.intersection(d)] + a), a, tol=.02, hi=.8); out = min(out, (w[0] or 0, w[1]), key=lambda t: t[0])
+        return out
+
     def borders(V):
-        """one polyline per border between two junctions, the same for both sides, as straight as `straighten` and the necks allow; then pull back by half the gap and drop hidden vertices"""
-        done = None; R0 = V.sp.get('radius', .5)
-        for t in (V.tol, V.tol * .7, V.tol * .4, V.tol * .2, .002):
-            c = chains(V.R, t); w = {n: V.width(n, c[n]) for n in c}
-            if done is None or len(c) == len(V.R) and min(w.values()) >= min(min(V.W.values()), V.neck) - .03: done, first = c, w
-            if len(c) == len(V.R) and all(w[n] >= min(V.W[n], V.neck + .1) - .03 for n in c): done, first = c, w; break
-        V.R = done; V.W = first; V.poly = {}; out = V.B.outline.buffer(3).difference(V.dom); lim = V.B.outline.buffer(V.sp.get('outside', .6)); own = lambda n: [i.geom(V.layer) for i in V.own[n]]
-        for n, g in done.items():
-            g = opened(g.buffer(-V.g / 2 - 2e-4, join_style='mitre', mitre_limit=3), .02); free = unary_union([out] + own(n) + [i.geom(V.layer).buffer(V.g) for i in V.an if i.net != n])
-            V.poly[n] = [Polygon(fewer(clean(list(p.exterior.coords)[:-1]), free, R0, V.sp.get('tol', .007), lim), [h.coords for h in p.interiors if Polygon(h).area > .01]) for p in Z.parts(g) if any(i.core.intersects(p) for i in V.own[n])]
+        """one line per border between two junctions, the same for both sides, with as few corners as `straighten`, the via clearances and the necks (90 %) allow. Of two neighbours the higher zone draws it (pulled back by half the gap),
+        the lower one runs on underneath and KiCad cuts it back. Highest = fewest corners to draw, so the long outer zones come last"""
+        ref = {n: V.narrow(n, g)[0] for n, g in V.R.items()}; block = unary_union([i.geom(V.layer).buffer(V.g / 2 + .02) for i in V.an]); slow = []; best = None; memo = {}
+        for k in range(8):
+            tol = lambda l: V.tol * min([f for p, f in slow if l.distance(p) < .45] or [1]); R, L = chains(V.R, tol, block, memo); w = {n: V.narrow(n, R[n]) for n in R}; weak = {n: w[n] for n in w if w[n][0] < .9 * ref[n] - .011}; lost = len(V.R) - len(R); key = (lost, sum(1 + 10 * (1 - w[n][0] / ref[n]) for n in weak))
+            if best is None or key < best[0]: best = (key, R, L, w)
+            if not weak and not lost: break
+            for n, (x, p) in weak.items():
+                if p is None: p = V.own[n][0].at
+                q = Point(p); old = [f for o, f in slow if o.distance(q) < .3]; slow.append((q, .5 * min(old or [1])))
+        _, R, L, w = best; V.R = R; V.W = {n: w[n][0] for n in w}; V.note += ['neck of %s falls from %.2f to %.2f' % (n, ref[n], V.W[n]) for n in R if V.W[n] < .9 * ref[n] - .011]; left = set(R); V.order = []
+        pat = V.sp.get('lowest', []); pat = [pat] if isinstance(pat, str) else pat; low = lambda n: next((len(pat) - k for k, x in enumerate(pat) if Z.match(x, n)), 0)
+        while left:                                                           # highest first
+            cost = {n: sum(len(l.coords) for a, l in L if n in a and set(a) <= left) for n in left}; n = min(sorted(left), key=lambda n: (low(n), cost[n], R[n].intersection(V.dom).boundary.intersection(V.dom.boundary.buffer(1e-3)).length)); left.discard(n); V.order.append(n)
+        V.poly = {}; out = V.B.outline.buffer(3).difference(V.dom); lim = V.B.outline.buffer(V.sp.get('outside', .6)); higher = []
+        for n in V.order:
+            own = [i.geom(V.layer) for i in V.own[n]]; foe = unary_union([out] + higher + [i.geom(V.layer).buffer(V.g) for i in V.an if i.net != n]); free = unary_union([foe] + own); new = []
+            for p in Z.parts(opened(R[n].buffer(-V.g / 2 - 2e-4, join_style='mitre', mitre_limit=3), .02)):
+                if any(i.core.intersects(p) for i in V.own[n]): new.append(Polygon(fewer(clean(list(p.exterior.coords)[:-1]), free, V.rad, V.sp.get('tol', .02), lim), [h.coords for h in p.interiors if Polygon(h).area > .01]))
+            V.poly[n] = new; higher.append(unary_union([opened(unary_union([poly(list(q.exterior.coords)[:-1], V.rad) for q in new]).difference(foe), .045)] + own).buffer(V.g))
 
     def apply(V):
-        B, sp = V.B, V.sp; pre = sp.get('prefix', 'ZV '); n = Z.remove_zones(B, V.layer, sp, pre); rad = sp.get('radius', .5); k = 0
+        B, sp = V.B, V.sp; pre = sp.get('prefix', 'ZV '); n = Z.remove_zones(B, V.layer, sp, pre); k = 0; base = sp.get('base_priority', 10)
         if sp.get('remove_tracks', True):
             for t in B.of('T'):
                 if V.layer in t.layers and t.net in V.own: B.set_(t.id, None)
         V.vert = []
-        for net, ps in sorted(V.poly.items()):
-            for q in ps:
+        for net in reversed(V.order):                                       # lowest first
+            for q in V.poly[net]:
                 c = clean(list(q.exterior.coords)[:-1]); V.vert.append((len(c), net)); k += 1
-                B.add_zone(net, (V.layer,), c, holes=[clean(list(h.coords)[:-1]) for h in q.interiors if Polygon(h).area > .01], prio=sp.get('base_priority', 10), clr=V.g, minw=sp.get('min_thickness', .1), connect='yes', radius=rad, island=0, name=pre + net.split('/')[-1])
+                B.add_zone(net, (V.layer,), c, holes=[clean(list(h.coords)[:-1]) for h in q.interiors if Polygon(h).area > .01], prio=base + k, clr=V.g, minw=sp.get('min_thickness', .1), connect='yes', radius=V.rad, island=0, name=pre + net.split('/')[-1])
         return n, k
 
 

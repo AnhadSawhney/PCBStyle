@@ -23,7 +23,7 @@ Spec = shared keys + one block per command:
 `remove` = names (regex) of hand-made zones to delete on that layer. Own zones carry a prefix (`ZT `, `ZV `) and are replaced on every rerun. Paths in the spec are relative to the spec.
 
 ## Report
-`!` lines are problems, with coordinates. "outline vertices, per zone" = points you would have to drag by hand; a snake of nine pads needs about 45-55 (one per visible bend), low zones 4-15. "narrowest copper per net" is measured on KiCad's fill plus tracks. Open items of nets whose vias end nowhere yet are normal until the other layers exist.
+`!` lines are problems, with coordinates. "outline vertices, per zone" = points you would have to drag by hand; a snake of nine pads needs about 45-55 (one per visible bend), low zones 4-15, `voronoi` zones 12-22. "narrowest copper per net" is measured on KiCad's fill plus tracks. Open items of nets whose vias end nowhere yet are normal until the other layers exist.
 
 ## tangent
 Needs centre lines = which pads hang together in which order, roughly drawn; only the topology counts. `lines`: `{"json":file}` {net:[[[x,y],..],..]}, `{"layer":"User.5"}` graphics (each line must touch pads of one net), or `{"tracks":true}` existing tracks.
@@ -38,6 +38,7 @@ Keys: gap, width, edge, min_thickness, radius (default pad radius+gap/2), tol, o
 ## pools
 Needs filled zones on `layer`. Candidates: grid points whose ring lies in the own copper, clear of all pads (`keep_off` layers), holes, keepouts, copper graphics; all nets solved together. Value = room around the via + near the edge − distance to the target (pad of the net on another layer, or `targets` {net:[x,y]}).
 - `foreign`: nets whose zone is on another layer may use a pool of another net when their own pool has no legal place (order: own pool, edge, foreign pool). Only where the nearest remaining via of those nets is their own; the host's pads stay joined as before at every width up to `foreign_neck` (0.25). If the spec has a `voronoi` block, the links of that layer are tried and another place is taken when they cross; last resort is a place that leaves the host only a slot of minimum width, if it has such slots elsewhere (`!` "takes the wide way of").
+- `in_pad` (regex of nets, default off): a net that still has no place takes the centre of one of its own pads on `layer` (via in pad), if that is clear of the pads behind, holes and other vias; nearest to the target first, and two nets whose pads are turned by 180° about the board centre get the same pad when both can. Reported as `in pad D58.4`. Needs filled and capped vias.
 - "the ring takes x mm from a neighbour" → rerun tangent with vias=true. "no legal place ...; free if ..." names what would free a place: a part on the other side, or overlap with its own pad. Decide, then set `avoid`/`keep_off`/`pad_gap` or move the part.
 Keys: nets, size, drill, clearance, hole_clearance, hole_to_hole, hole_to_micro, edge_min (centre to edge: at least edge rule + ring), edge, pad_gap, step, avoid [[x0,y0,x1,y1]], targets, replace, tracks, write:false (only list), show.
 
@@ -45,8 +46,9 @@ Keys: nets, size, drill, clearance, hole_clearance, hole_to_hole, hole_to_micro,
 Every net with 2+ vias on `layer` (or `nets`) shares out the layer.
 1. links: shortest way through the own vias, straight where free, no crossing of other nets; several orders tried, widest channels win. Crossing left over → `auto` takes the old tracks as links if there are any, otherwise it is reported: move a via or join that net on another layer.
 2. weighted Voronoi: attached vias from radius 0, other vias from their clearance hole. Nets that fall apart get the link as a site (listed). An unattached via goes to the host that keeps the widest neck.
-3. every border between two junctions = one polyline within `straighten` (0.05) for both sides, pulled back by gap/2 (gap exact), hidden points dropped, equal priority, KiCad fillet `radius`.
-Removes that net's tracks on the layer (`remove_tracks`:false keeps them). Keys: gap, edge, neck (wanted width; too large = no solution), links auto|own|tracks, straighten, radius, orders, seconds, spread, twins, hole_radius.
+3. every border between two junctions = the fewest straight segments within `straighten` (0.15) of the Voronoi line that stay clear of all vias; where a neck would fall below 90 % the border is fitted tighter, and a `neck of X falls` line says if that did not help. More than 0.15 gives hardly fewer points and can cut a net.
+4. every zone has its own priority: of two neighbours the higher one draws the border (pulled back by half the gap), the lower one is a loose lasso underneath that KiCad cuts back. Short inner zones are highest, the zone that touches the most others is lowest; `lowest` [regex, lowest first] names the big outer zones yourself, which saves them points. KiCad fillet `radius`.
+Removes that net's tracks on the layer (`remove_tracks`:false keeps them). Keys: gap, edge, neck (wanted width; too large = no solution), links auto|own|tracks, straighten, lowest, radius, orders, seconds, spread, twins, hole_radius.
 
 ## Limits
 One layer per run. Order of nets in a slot is taken from the lines, never changed. `pools` does not know tracks of other layers unless `tracks`:true. Pads that had a through via in them lose it in `pools`: give them a micro via before. `voronoi` keeps nothing free for later vias: place them first.
