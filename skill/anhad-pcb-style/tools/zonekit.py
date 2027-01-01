@@ -12,7 +12,7 @@ def main(av=None):
     a = a.parse_args(av)
     from zonekit import common as Z
     if os.path.exists(a.out) and os.path.realpath(a.out) == os.path.realpath(a.board) and not os.path.basename(a.board).startswith('zk_'): sys.exit('refused: -o must be another file (or a working copy named zk_*)')
-    sp = Z.load_spec(a.spec); sp = {**{k: v for k, v in sp.items() if k not in ('tangent', 'pools', 'voronoi')}, **sp.get(a.cmd, {})}
+    sp = Z.load_spec(a.spec); sp = {**{k: v for k, v in sp.items() if k not in ('tangent', 'pools', 'voronoi')}, **sp.get(a.cmd, {}), '_all': sp}
     for kv in a.set:
         k, v = kv.split('=', 1)
         try: sp[k] = json.loads(v)

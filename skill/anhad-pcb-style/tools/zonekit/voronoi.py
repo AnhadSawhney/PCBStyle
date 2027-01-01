@@ -8,18 +8,20 @@ from collections import defaultdict
 import numpy as np, shapely
 from scipy.spatial import Voronoi as SV
 from shapely.geometry import LineString, MultiLineString, Point, Polygon
-from shapely.ops import linemerge, polygonize, unary_union
+from shapely.ops import linemerge, unary_union
 from . import common as Z
+from .outline import chains, fewer
 from .tangent import clean, densify, opened
 
 
 class Vor:
-    def __init__(V, B, sp):
-        g = sp.get; V.B, V.sp = B, sp; V.layer = Z.layername(B, g('layer', 'In1.Cu')); V.g = g('gap', .1); V.edge = g('edge', .3); V.neck = g('neck', .25); V.tol = g('straighten', .25); V.warn = []; V.note = []
+    def __init__(V, B, sp, near=None):
+        g = sp.get; V.B, V.sp = B, sp; V.layer = Z.layername(B, g('layer', 'In1.Cu')); V.g = g('gap', .1); V.edge = g('edge', .3); V.neck = g('neck', .25); V.tol = g('straighten', .05); V.warn = []; V.note = []
         an = [i for i in B.of('PV') if V.layer in i.layers and (i.k == 'V' or i.d['hole'] or len(i.layers) < 3)]; pat = g('nets'); cnt = defaultdict(list)
         for i in an: cnt[i.net].append(i)
         V.nets = sorted(n for n in cnt if n and (Z.match(pat, n) if pat else len(cnt[n]) > 1)); V.own = {n: cnt[n] for n in V.nets}; V.free = [i for i in an if i.net not in V.own]; V.an = an
         ko = Z.keepouts(B, V.layer, 'copperpour'); V.ko = ko; V.dom = B.outline.buffer(-V.edge).difference(ko); V.outer = B.outline.difference(ko); V.parts = [p for p in Z.parts(V.dom) if p.area > .5]
+        if near is not None: V.parts = [d for d in V.parts if any(d.distance(Point(p)) < 1 for p in near)]; V.link, V.bad = V.route(); return
         V.link = V.spread(V.links()); V.radius = {i.id: V.sp.get('hole_radius') or math.sqrt(i.geom(V.layer).area / math.pi) + V.g for i in V.free}; V.solve()
 
     # ---------------------------------------------------------------- links
@@ -228,34 +230,38 @@ class Vor:
 
     # ---------------------------------------------------------------- outlines
     def borders(V):
-        """straighten every shared border once for both sides (coverage simplify), as far as the necks allow; then pull back by half the gap"""
-        R = {n: shapely.set_precision(g, 1e-4) for n, g in V.R.items()}; F = list(polygonize(unary_union([g.boundary for g in R.values()]))); lab = []; keep = []
-        for f in F:
-            p = f.representative_point(); d = {n: g.distance(p) for n, g in R.items()}; n = min(d, key=d.get)
-            if d[n] < 1e-3: lab.append(n); keep.append(f)
-        names = sorted(set(lab)); cov = [shapely.coverage_union_all([f for f, l in zip(keep, lab) if l == n]) for n in names]; done = None
-        for t in (V.tol, V.tol / 2, V.tol / 4, V.tol / 8, 0):
-            c = dict(zip(names, shapely.coverage_simplify(cov, t, simplify_boundary=False))) if t else dict(zip(names, cov)); w = {n: V.width(n, c[n]) for n in names}; slim = {n for n in names if w[n] < min(V.W[n], V.neck + .1) - .03}
-            if done is None: done = dict(c); first = w
-            if not slim: done, first = c, w; break
-        V.R = done; V.W = first; V.poly = {n: [p for p in Z.parts(opened(g.buffer(-V.g / 2 - 2e-4, join_style='mitre', mitre_limit=3), .02)) if any(i.core.intersects(p) for i in V.own[n])] for n, g in done.items()}
+        """one polyline per border between two junctions, the same for both sides, as straight as `straighten` and the necks allow; then pull back by half the gap and drop hidden vertices"""
+        done = None; R0 = V.sp.get('radius', .5)
+        for t in (V.tol, V.tol * .7, V.tol * .4, V.tol * .2, .002):
+            c = chains(V.R, t); w = {n: V.width(n, c[n]) for n in c}
+            if done is None or len(c) == len(V.R) and min(w.values()) >= min(min(V.W.values()), V.neck) - .03: done, first = c, w
+            if len(c) == len(V.R) and all(w[n] >= min(V.W[n], V.neck + .1) - .03 for n in c): done, first = c, w; break
+        V.R = done; V.W = first; V.poly = {}; out = V.B.outline.buffer(3).difference(V.dom); lim = V.B.outline.buffer(V.sp.get('outside', .6)); own = lambda n: [i.geom(V.layer) for i in V.own[n]]
+        for n, g in done.items():
+            g = opened(g.buffer(-V.g / 2 - 2e-4, join_style='mitre', mitre_limit=3), .02); free = unary_union([out] + own(n) + [i.geom(V.layer).buffer(V.g) for i in V.an if i.net != n])
+            V.poly[n] = [Polygon(fewer(clean(list(p.exterior.coords)[:-1]), free, R0, V.sp.get('tol', .007), lim), [h.coords for h in p.interiors if Polygon(h).area > .01]) for p in Z.parts(g) if any(i.core.intersects(p) for i in V.own[n])]
 
     def apply(V):
         B, sp = V.B, V.sp; pre = sp.get('prefix', 'ZV '); n = Z.remove_zones(B, V.layer, sp, pre); rad = sp.get('radius', .5); k = 0
         if sp.get('remove_tracks', True):
             for t in B.of('T'):
                 if V.layer in t.layers and t.net in V.own: B.set_(t.id, None)
-        V.vert = 0
+        V.vert = []
         for net, ps in sorted(V.poly.items()):
             for q in ps:
-                c = clean(list(q.simplify(.003).exterior.coords)[:-1]); V.vert += len(c); k += 1
+                c = clean(list(q.exterior.coords)[:-1]); V.vert.append((len(c), net)); k += 1
                 B.add_zone(net, (V.layer,), c, holes=[clean(list(h.coords)[:-1]) for h in q.interiors if Polygon(h).area > .01], prio=sp.get('base_priority', 10), clr=V.g, minw=sp.get('min_thickness', .1), connect='yes', radius=rad, island=0, name=pre + net.split('/')[-1])
         return n, k
 
 
+def crossings(B, sp, near, seconds=3):
+    """how many links cross, in the parts of the layer round the points `near`: for `pools`, which asks before it puts a via there"""
+    return len(Vor(B, {**sp, 'seconds': seconds, 'orders': 1, 'twins': False, 'compare': 1}, near).bad)
+
+
 def run(B, spec, out, kicad=True):
     V = Vor(B, spec); old = len([t for t in B.of('T') if V.layer in t.layers and t.net in V.own]); n, m = V.apply(); Z.write(B, out)
-    o = ['%d nets, %d attached vias, %d other vias hosted; %d old zones and %d tracks removed, %d zones made, %d outline vertices' % (len(V.nets), sum(map(len, V.own.values())), len(V.free), n, old if spec.get('remove_tracks', True) else 0, m, V.vert)] + V.note + ['! ' + w for w in V.warn]
+    o = ['%d nets, %d attached vias, %d other vias hosted; %d old zones and %d tracks removed, %d zones made' % (len(V.nets), sum(map(len, V.own.values())), len(V.free), n, old if spec.get('remove_tracks', True) else 0, m), Z.points(V.vert)] + V.note + ['! ' + w for w in V.warn]
     if kicad:
         from . import measure
         j = Z.refill(out); B = Z.model.Board(out); o += Z.drc_lines(j); l, W = measure.layer(B, V.layer, V.nets, V.g, V.edge, .1); o += l; o += ['! %s: neck %.3f mm at %s' % (n, w, Z.at(c) if c else '?') for n, (w, c) in sorted(W.items()) if w is not None and w < V.neck - .01]

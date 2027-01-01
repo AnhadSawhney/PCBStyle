@@ -1,5 +1,5 @@
 """Shared by the zonekit commands: board IO (pcbdesk model), KiCad refill + DRC on a copy, copper measures, pictures."""
-import colorsys, json, math, os, re, shutil, subprocess, sys, tempfile
+import colorsys, json, math, os, re, shutil, subprocess, sys, tempfile, uuid
 from collections import Counter, defaultdict
 import numpy as np, shapely
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
@@ -45,8 +45,42 @@ def remove_zones(B, layer, spec, prefix):
     return n
 
 
+def group(prefix, layer): return '%s tracks %s' % (prefix.strip(), layer)
+
+
+def remove_group(B, name):
+    """tracks this tool made before: members of the KiCad group `name`"""
+    n = 0; B.groups = getattr(B, 'groups', []) + [name]
+    for m in re.finditer(r'\n\t\(group "%s"\n.*?\n\t\)' % re.escape(name), B.text, re.S):
+        u = set(re.findall(r'"([0-9a-f-]{36})"', m.group(0)))
+        for t in B.of('T'):
+            if t.uuid in u: B.set_(t.id, None); n += 1
+    return n
+
+
+def remove_tracks(B, layer, nets):
+    t = [t for t in B.of('T') if layer in t.layers and t.net in nets]; [B.set_(x.id, None) for x in t]; return len(t)
+
+
+def add_tracks(B, name, layer, width, tracks):
+    """tracks [(net, points)], two points = straight, three = arc (start, middle, end), written as one KiCad group"""
+    f = lambda p: '%s %s' % tuple(bio.num(round(float(v), 6)) for v in p); ids = []; o = ''; nc = B.netcode or None
+    for net, p in tracks:
+        u = str(uuid.uuid4()); ids.append(u); k = 'arc' if len(p) == 3 else 'segment'
+        o += '\t(%s\n\t\t(start %s)\n%s\t\t(end %s)\n\t\t(width %s)\n\t\t(layer "%s")\n\t\t%s\n\t\t(uuid "%s")\n\t)\n' % (k, f(p[0]), '\t\t(mid %s)\n' % f(p[1]) if k == 'arc' else '', f(p[-1]), bio.num(width), layer, bio._net_ref(net, nc), u)
+    if ids: B.extra = getattr(B, 'extra', '') + o + '\t(group "%s"\n\t\t(uuid "%s")\n\t\t(members %s)\n\t)\n' % (name, uuid.uuid4(), ' '.join('"%s"' % i for i in ids))
+
+
+def points(v):
+    """report line: outline vertices per zone, most first"""
+    v = sorted(v, key=lambda t: (-t[0], t[1])); return '%d outline vertices, per zone: %s' % (sum(a for a, _ in v), ', '.join('%s %d' % (n.split('/')[-1], a) for a, n in v))
+
+
 def write(B, out):
-    t = bio.build(B); open(out, 'w', encoding='utf-8', newline='').write(t)
+    t = bio.build(B)
+    for n in getattr(B, 'groups', []): t = re.sub(r'\n\t\(group "%s"\n.*?\n\t\)(?=\n)' % re.escape(n), '', t, flags=re.S)
+    if getattr(B, 'extra', ''): k = t.find('\n\t(embedded_fonts'); k = k + 1 if k > 0 and t.count('\n\t(embedded_fonts') == 1 else t.rstrip().rfind(')'); t = t[:k] + B.extra + t[k:]
+    open(out, 'w', encoding='utf-8', newline='').write(t)
     for e in ('.kicad_pro', '.kicad_dru'):
         a, b = os.path.splitext(B.path)[0] + e, os.path.splitext(out)[0] + e
         if os.path.exists(a) and os.path.realpath(a) != os.path.realpath(b): shutil.copy(a, b)

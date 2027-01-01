@@ -3,13 +3,14 @@
 2 colour the neighbour graph = priorities; of two neighbours the higher one draws the border exactly, the other fills up to it
 3 every border = shortest curve that keeps 0 from its own pads, gap from its neighbour's pads and (gap + width) per line squeezed in between
 4 string ends run on to the board edge or to the neighbour, horizontally or vertically where that is not a detour"""
-import json, math, os
+import json, math, multiprocessing, os
 from collections import defaultdict
 import numpy as np, shapely, shapely.affinity
 from scipy.spatial import Voronoi, cKDTree
 from shapely.geometry import LineString, MultiLineString, Point, Polygon
 from shapely.ops import linemerge, polygonize, unary_union
 from . import common as Z
+from .outline import fewer, poly
 from .taut import Mesh, String
 from pcbkit import sexpr
 
@@ -52,6 +53,14 @@ def opened(g, r=.004):
     return g.buffer(-r, join_style='mitre').buffer(r, join_style='mitre')
 
 
+def bow(p, n=12):
+    """points on the arc start, middle, end"""
+    a, m, b = (np.array(q, float) for q in p); u, v = m - a, b - a; k = 2 * (u[0] * v[1] - u[1] * v[0])
+    if abs(k) < 1e-12: return [tuple(a), tuple(b)]
+    c = a + np.array([v[1] * (u @ u) - u[1] * (v @ v), u[0] * (v @ v) - v[0] * (u @ u)]) / k; r = math.dist(a, c); t0, t1 = (math.atan2(*(q - c)[::-1]) for q in (a, b)); d = (t1 - t0) % (2 * math.pi); d = d if k > 0 else d - 2 * math.pi
+    return [(c[0] + r * math.cos(t0 + d * i / n), c[1] + r * math.sin(t0 + d * i / n)) for i in range(n + 1)]
+
+
 def densify(c, step):
     P = [c[0]]
     for a, b in zip(c, c[1:]):
@@ -72,23 +81,30 @@ class Part:
             for p in ps:
                 if LineString(p).intersects(s.dom):
                     q = densify(p, .04); pts += q; lab += [n] * len(q)
-        free = [p for p in s.pads if p.net not in T.lines]; ln = unary_union([LineString(p) for ps in T.lines.values() for p in ps])
-        follow = []
+        free = [p for p in s.pads if p.net not in T.lines]; far = s.nearest(free); ln = unary_union([LineString(p) for ps in T.lines.values() for p in ps])
         for p in s.pads:
             l = p.net if p.net in T.lines else '#' + p.id
             if p.k == 'V' and p in free:                                      # a via beside a pad of its net belongs to that pad's zone
                 o = min((q for q in free if q.k == 'P' and q.net == p.net), key=lambda q: math.dist(q.at, p.at), default=None); w = o and LineString([o.at, p.at])
-                if o and w.length < T.reach and not w.intersects(ln): l = '#' + o.id; s.lab[p.id] = l; s.name[l] = p.net; follow.append((p, l)); continue   # no site of its own: it would take the rim from the neighbours
+                if o and w.length < T.reach and not w.intersects(ln) and far.get(p.id) == o.id: l = '#' + o.id; s.lab[p.id] = l; s.name[l] = p.net; continue   # no site of its own: it would take the rim from the neighbours
             s.lab[p.id] = l; s.name[l] = p.net; q = densify(list(p.geom(T.layer).exterior.coords), .05); pts += q; lab += [l] * len(q)
         P = np.round(np.array(pts), 5); P, i = np.unique(P, axis=0, return_index=True); lab = np.array(lab, dtype=object)[i]
         P = P + np.random.default_rng(1).uniform(-1e-6, 1e-6, P.shape); b = s.dom.bounds; w = 4 * max(b[2] - b[0], b[3] - b[1]); m = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
         V = Voronoi(np.vstack([P, [(m[0] + w, m[1]), (m[0] - w, m[1]), (m[0], m[1] + w), (m[0], m[1] - w)]])); cells = defaultdict(list)
         for k in range(len(P)): cells[lab[k]].append(Polygon(V.vertices[V.regions[V.point_region[k]]]))
         s.cell = {l: unary_union(c).intersection(s.dom) for l, c in cells.items()}
-        s.warn += ['via of %s at %s lies outside the area its pad gets' % (p.net, Z.at(p.at)) for p, l in follow if not s.cell[l].covers(Point(p.at))]
         s.tree, s.plab = cKDTree(P), lab; s.own = [l for l in s.cell if l[0] != '#']; s.touch()
         # pads without a line: at the rim they get the space that is left, inside they are islands in the lower neighbour
         s.rim = [l for l in s.cell if l[0] == '#' and T.rim and T.B.items[l[1:]].k == 'P' and s.con[l].get(EDGE, 0) > T.w]; s.isl = [l for l in s.cell if l[0] == '#' and l not in s.rim]
+
+    def nearest(s, free):
+        """via without a line -> the pad without a line it is closest to, None if a line or another net's pad is closer"""
+        V = [p for p in free if p.k == 'V']; out = {}
+        if not V: return out
+        pads = [p for p in s.pads if p.k == 'P']; tp = shapely.STRtree([p.geom(s.T.layer) for p in pads]); ln = unary_union([LineString(p) for ps in s.T.lines.values() for p in ps])
+        for v in V:
+            q = Point(v.at); k = pads[int(tp.nearest(q))]; out[v.id] = k.id if k.net == v.net and k.geom(s.T.layer).distance(q) <= ln.distance(q) else None
+        return out
 
     def touch(s):
         """contact length between cells"""
@@ -189,11 +205,11 @@ class Part:
         def between(k, seq):                                                  # seq from the pad outwards
             o = s.net(k); seq = list(seq)
             while seq and seq[0] == o: seq.pop(0)
-            return sum(1 for i, n in enumerate(seq) if i == 0 or seq[i - 1] != n)
-        seq = {a: lo, b: hi}; right = a if left == b else b; m = between(left, seq[left]); p = T.w + T.g
+            return [n for i, n in enumerate(seq) if i == 0 or seq[i - 1] != n]
+        seq = {a: lo, b: hi}; right = a if left == b else b; ln = between(left, seq[left]); m = len(ln); p = T.w + T.g
         if s.pid[left] == EDGE: l = max(0, m * p - T.g)
         else: l = 0.0 if m == 0 and s.net(left) == s.name.get(A, A) else max(m * p, T.g)
-        m = between(right, seq[right]); return (right, l, m * p if s.pid[right] == EDGE else T.g + m * p)
+        rn = between(right, seq[right]); m = len(rn); return (right, l, m * p if s.pid[right] == EDGE else T.g + m * p, ln, rn)
 
     # ---------------------------------------------------------------- strings
     def strings(s, A):
@@ -225,13 +241,13 @@ class Part:
             s.str += S; s.cut(A, S)
 
     def make(s, A, P, E0, E1, closed=False):
-        w = s.M.word(P, closed); gates = []; offs = []
-        for e, t, l in w: r, ol, or_ = s.gate(A, e, t, l); gates.append((l, r)); offs.append((ol, or_))
+        w = s.M.word(P, closed); gates = []; offs = []; sq = []
+        for e, t, l in w: r, ol, or_, ln, rn = s.gate(A, e, t, l); gates.append((l, r)); offs.append((ol, or_)); sq.append((ln, rn))
         if closed:
             n = len(gates)
             if n < 3: return None
-            X = String(E0, E1, gates * 3, s.disc, offs * 3); X.n = n; return X
-        return String(E0, E1, gates, s.disc, offs)
+            X = String(E0, E1, gates * 3, s.disc, offs * 3); X.n = n; X.sq = sq * 3; return X
+        X = String(E0, E1, gates, s.disc, offs); X.sq = sq; return X
 
     def taut(s, A, P, closed, e0, e1):
         T = s.T
@@ -258,7 +274,7 @@ class Part:
         return dict(net=A, closed=False, E0=ends[0], E1=ends[1], wraps=[s.wrap(X, w) for w in X.wraps()], dirs=dirs, kind=kind, bad=X.bad, len=X.length())
 
     def wrap(s, X, w):
-        d = w[0]; k = X.vis[X.V[d]]; return dict(c=tuple(X.c[d]), r=float(X.r[d]), ang=w[1], p=tuple(w[2]), q=tuple(w[3]), side=int(X.sd[d]), pad=s.pid[k.pad], off=k.off)
+        d = w[0]; k = X.vis[X.V[d]]; return dict(nets=max((X.sq[i][0 if k.side > 0 else 1] for i in range(k.lo, k.hi + 1)), key=len), c=tuple(X.c[d]), r=float(X.r[d]), ang=w[1], p=tuple(w[2]), q=tuple(w[3]), side=int(X.sd[d]), pad=s.pid[k.pad], off=k.off)
 
     def slide(s, A, P, X, ends, k, tgt, kind):
         """move end k along `tgt`: straight on horizontally or vertically if possible, else the shortest way"""
@@ -318,6 +334,44 @@ class Part:
                 if not Y.bad and not Y.W: best = (d, Y, e)
         return best and best[1:]
 
+    # ---------------------------------------------------------------- copper where a zone is squeezed to its minimum width
+    def squeezed(s):
+        """[(net label, 2 or 3 points)]: arcs round the pad corner a strip passes, straight pieces through the slots"""
+        T = s.T; out = []; seen = set(); P = {p.id: p for p in s.pads}
+        def put(n, p):
+            if math.dist(p[0], p[-1]) < .015: return
+            k = (n, tuple(sorted((round(q[0], 2), round(q[1], 2)) for q in (p[0], p[-1]))))
+            if k not in seen: seen.add(k); out.append((n, [tuple(map(float, q)) for q in p]))
+        for x in s.str:
+            W = x['wraps']; m = len(W)
+            for i, w in enumerate(W):
+                if w['pad'] == EDGE or not w['nets']: continue
+                c, r, p, q = np.array(w['c']), w['r'], np.array(w['p']), np.array(w['q'])
+                if r < 1e-6: continue
+                u, v = (p - c) / r, (q - c) / r; h = u + v; h /= math.hypot(*h) or 1; corner = r - w['off']
+                for j, n in enumerate(w['nets']):
+                    d = T.g + T.w / 2 + j * (T.g + T.w); R = corner + d + 2e-4
+                    if 1e-3 < w['ang'] < 3.0: put(n, [c + R * u, c + R * h, c + R * v])
+                    near = P[w['pad']].geom(T.layer).buffer(d + .03)
+                    for a, b, k in ((q, W[(i + 1) % m]['p'] if x['closed'] or i + 1 < m else x['E1'], v), (W[i - 1]['q'] if x['closed'] or i else x['E0'], p, u)):
+                        L = LineString([np.array(a) - k * (r - R), np.array(b) - k * (r - R)])
+                        for g in shapely.get_parts(L.intersection(near)):
+                            if g.geom_type == 'LineString' and g.length > .02: put(n, [g.coords[0], g.coords[-1]])
+        return out
+
+    def tidy(s):
+        """outlines with few vertices; everything hidden under pads, clearances, tracks, higher zones and beyond the usable area is free"""
+        T = s.T; s.trk = s.squeezed() if T.spec.get('tracks', True) else []; nm = lambda a: s.name.get(a, a); R = T.fillet()
+        if not T.spec.get('tidy', True): return
+        g = T.g; out = T.B.outline.buffer(3).difference(T.dom); lim = T.B.outline.buffer(T.spec.get('outside', .6)); tr = [(n, LineString(p if len(p) == 2 else bow(p)).buffer(T.w / 2)) for n, p in s.trk]; higher = []; names = list(s.poly)
+        for a in sorted(names, key=lambda a: (s.lv[a], -names.index(a))):
+            n = nm(a); own = [p.geom(T.layer) for p in s.pads if p.net == n] + [t for m, t in tr if m == n]; foe = unary_union([p.geom(T.layer).buffer(g) for p in s.pads if p.net != n] + [t.buffer(g) for m, t in tr if m != n] + higher + [out])
+            free = unary_union([foe] + own); new = []
+            for q in Z.parts(s.poly[a]):
+                c = fewer(clean(list(q.simplify(.0005).exterior.coords)[:-1]), free, R, T.spec.get('tol', .007), lim); new.append(Polygon(c, [h.coords for h in q.interiors if Polygon(h).area > .01]))
+            s.poly[a] = unary_union(new) if len(new) > 1 else new[0] if new else s.poly[a]
+            f = unary_union([poly(list(q.exterior.coords)[:-1], R) for q in new]).difference(foe); higher.append(unary_union([opened(f, T.w * .4)] + own).buffer(g))
+
     # ---------------------------------------------------------------- polygons
     def vertices(s, x):
         """few outline vertices: one where the two tangents meet, or the two tangent points where the corner is hidden by a pad or its clearance"""
@@ -326,7 +380,9 @@ class Part:
             c, r, a, p, q = np.array(w['c']), w['r'], w['ang'], np.array(w['p']), np.array(w['q'])
             if a < 1e-4 or r < 1e-6: V.append(tuple(p)); continue
             sag = r * (1 / math.cos(min(a, 3) / 2) - 1); outer = w['side'] > 0 and w['off'] > T.g + 1e-9 or w['side'] < 0 and w['off'] > T.g + 1e-9
-            if sag < .004 or (outer and a < 1.75): n = 1
+            if sag < .004 or (outer and a < 1.75 and not (w['nets'] and T.spec.get('tracks', True))): n = 1
+            elif outer and T.spec.get('tracks', True) and w['nets']:          # the arc track makes the corner, the outline cuts it short underneath
+                n = int(math.ceil(a / 1.4)); u = (p - c) / r; V += [tuple(c + r * np.array([u[0] * math.cos(t) - u[1] * math.sin(t), u[0] * math.sin(t) + u[1] * math.cos(t)])) for t in (w['side'] * a * k / n for k in range(n + 1))]; continue
             elif outer: n = int(math.ceil(a / 1.4))
             else: V += [tuple(p), tuple(q)]; continue
             f = a / n; u = (p - c) / r; sg = w['side']; R = r / math.cos(f / 2)
@@ -384,10 +440,13 @@ class Part:
         s.poly[A] = g
 
 
+def job(i): s = job.parts[i]; s.tidy(); return s.poly, s.trk
+
+
 class Tangent:
     def __init__(T, B, spec):
         T.B, T.spec = B, spec; T.layer = Z.layername(B, spec.get('layer', 'F.Cu')); T.g = spec.get('gap', .1); T.w = spec.get('width', .1); T.edge = spec.get('edge', .3); T.rim = spec.get('rim', True); T.hv = spec.get('hv', True)
-        T.reach = spec.get('reach', 2.0); T.hide = T.w * .45; T.prio = spec.get('priority', {}); T.warn = []; T.lines = get_lines(B, spec, T.layer)
+        T.reach = spec.get('reach', 2.0); T.hide = T.w * .45; T.prio = spec.get('priority', {}); T.warn = []; T.pre = spec.get('prefix', 'ZT '); T.grp = Z.group(T.pre, T.layer); T.gone = Z.remove_group(B, T.grp); T.lines = get_lines(B, spec, T.layer)
         pat = spec.get('nets')
         if pat: T.lines = {n: v for n, v in T.lines.items() if Z.match(pat, n)}
         if not T.lines: raise SystemExit('no centre lines')
@@ -398,6 +457,13 @@ class Tangent:
         T.ko = ko; T.parts = []
         for d in sorted(Z.parts(T.dom), key=lambda d: d.centroid.coords[0][::-1]):
             if any(p.geom(T.layer).intersects(d) for p in T.pads): T.parts.append((T.twin(d) if spec.get('twins', True) else None) or Part(T, d))
+        new = [s for s in T.parts if not hasattr(s, 'of')]; job.parts = new
+        if len(new) > 1 and 'fork' in multiprocessing.get_all_start_methods():
+            with multiprocessing.get_context('fork').Pool(min(len(new), os.cpu_count() or 1)) as p: res = p.map(job, range(len(new)))
+        else: res = [job(i) for i in range(len(new))]
+        for s, r in zip(new, res): s.poly, s.trk = r
+        for s in T.parts:
+            if hasattr(s, 'of'): s.poly = {l: shapely.transform(g, s.f) for l, g in s.of.poly.items()}; s.trk = [(n, [tuple(q) for q in s.f(p)]) for n, p in s.of.trk]
 
     def twin(T, d):
         """a piece that is a turned or shifted copy of a solved one gets the same zones (R9)"""
@@ -410,7 +476,7 @@ class Tangent:
                 if dist.max() > .002 or len(set(j)) < len(j) or f(s.dom).symmetric_difference(d).area > .02: continue
                 ok = all(nm.setdefault(p.net, mine[k].net) == mine[k].net and abs(f(p.geom(T.layer)).symmetric_difference(mine[k].geom(T.layer)).area) < 1e-3 for p, k in zip(s.pads, j)) and len(set(nm.values())) == len(nm)
                 if not ok or any(shapely.hausdorff_distance(f(shapely.MultiLineString(T.lines[n])), shapely.MultiLineString(T.lines.get(nm.get(n), [[(0, 0), (1, 1)]]))) > .02 for n in s.own if all(LineString(q).intersects(s.dom) for q in T.lines[n])): continue
-                c = object.__new__(Part); c.__dict__.update(s.__dict__); c.of, c.how, c.dom, c.pads = s, how, d, mine; c.name = {l: nm[n] for l, n in s.name.items()}; c.poly = {l: f(g) for l, g in s.poly.items()}; return c
+                c = object.__new__(Part); c.__dict__.update(s.__dict__); c.of, c.how, c.dom, c.pads = s, how, d, mine; c.name = {l: nm[n] for l, n in s.name.items()}; c.f = lambda P, sg=sg, off=off: sg * np.asarray(P) + off; return c
 
     def outer_of(T, dom):
         """outline area of a part: to the board edge, and a little into rule areas, so that end corners are hidden"""
@@ -420,15 +486,17 @@ class Tangent:
         """[(net, polygon, level, label)]"""
         return [(s.name.get(a, a), q, s.lv[a], a) for s in T.parts for a, g in s.poly.items() for q in Z.parts(g)]
 
+    def fillet(T):
+        rad = T.spec.get('radius')
+        return rad if rad is not None else round(float(np.median([Z.corners(p, T.layer)[1] for p in T.pads if p.k == 'P'])) + (T.g / 2 if T.spec.get('tracks', True) else T.g + T.w), 3)
+
     def apply(T):
-        B, sp = T.B, T.spec; pre = sp.get('prefix', 'ZT '); n = Z.remove_zones(B, T.layer, sp, pre); rad = sp.get('radius')
-        if rad is None:
-            r = [Z.corners(p, T.layer)[1] for p in T.pads]; rad = round(float(np.median(r)) + T.g + T.w, 3)
-        zs = sorted(T.zones(), key=lambda z: -z[2]); base = sp.get('base_priority', 10); T.vert = []
+        B, sp = T.B, T.spec; n = Z.remove_zones(B, T.layer, sp, T.pre); T.rad = T.fillet(); zs = sorted(T.zones(), key=lambda z: -z[2]); base = sp.get('base_priority', 10); T.vert = []
+        T.old = Z.remove_tracks(B, T.layer, set(T.lines)) if sp.get('remove_tracks', 'tracks' not in sp.get('lines', {'tracks': 1})) else 0
         for i, (net, q, l, a) in enumerate(zs):
-            q = q.simplify(.0025); c = clean(list(q.exterior.coords)[:-1]); T.vert.append(len(c))
-            B.add_zone(net, (T.layer,), c, holes=[clean(list(h.coords)[:-1]) for h in q.interiors if Polygon(h).area > .01], prio=base + i, clr=T.g, minw=sp.get('min_thickness', T.w - .01), connect='yes', radius=rad, island=sp.get('island', 0), name=pre + net.split('/')[-1])
-        T.rad = rad; return n, len(zs)
+            c = clean(list(q.exterior.coords)[:-1]); T.vert.append((len(c), net))
+            B.add_zone(net, (T.layer,), c, holes=[clean(list(h.coords)[:-1]) for h in q.interiors if Polygon(h).area > .01], prio=base + i, clr=T.g, minw=sp.get('min_thickness', T.w - .01), connect='yes', radius=T.rad, island=sp.get('island', 0), name=T.pre + net.split('/')[-1])
+        T.trk = [(s.name.get(a, a), p) for s in T.parts for a, p in s.trk]; Z.add_tracks(B, T.grp, T.layer, T.w, T.trk); return n, len(zs)
 
     def report(T):
         o = []
@@ -453,7 +521,7 @@ def clean(c, tol=1e-3):
 
 
 def run(B, spec, out, kicad=True):
-    T = Tangent(B, spec); n, m = T.apply(); o = ['%d old zones removed, %d zones made, %d outline vertices, fillet %.3f' % (n, m, sum(T.vert), T.rad)] + T.report(); Z.write(B, out)
+    T = Tangent(B, spec); n, m = T.apply(); o = ['%d old zones, %d old group tracks and %d other tracks removed; %d zones made, fillet %.3f' % (n, T.gone, T.old, m, T.rad), Z.points(T.vert), '%d arcs and %d straight tracks where a zone is squeezed, group "%s"' % (sum(len(p) == 3 for _, p in T.trk), sum(len(p) == 2 for _, p in T.trk), T.grp)] + T.report(); Z.write(B, out)
     if kicad:
         from . import measure
         j = Z.refill(out); B = Z.model.Board(out); o += Z.drc_lines(j); o += measure.layer(B, T.layer, {s.name[a] if a in s.name else a for s in T.parts for a in s.lv if a[0] != '#'}, T.g, T.edge, T.w)[0]

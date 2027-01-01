@@ -6,7 +6,7 @@ shapely = pytest.importorskip('shapely'); pytest.importorskip('numba'); pytest.i
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
-from zonekit import common as Z, pools, tangent, voronoi
+from zonekit import common as Z, outline, pools, tangent, voronoi
 
 W, H = 20, 16
 HEAD = '(kicad_pcb\n\t(version 20260206)\n\t(generator "pcbnew")\n\t(generator_version "10.0")\n\t(general\n\t\t(thickness 0.8)\n\t)\n\t(paper "A4")\n\t(layers\n\t\t(0 "F.Cu" signal)\n\t\t(4 "In1.Cu" signal)\n\t\t(6 "In2.Cu" signal)\n\t\t(2 "B.Cu" signal)\n\t\t(25 "Edge.Cuts" user)\n\t\t(39 "User.1" user)\n\t)\n\t(setup\n\t)\n'
@@ -39,16 +39,16 @@ def grid(lines):
     return o
 
 
-def solve(tmp, how, **k):
-    B = board(tmp, grid(how)); sp = {'layer': 'F.Cu', 'gap': .15, 'width': .15, 'edge': .3, 'lines': {'tracks': True} if how == 'tracks' else {'layer': 'User.1'} if how == 'layer' else {'json': str(tmp / 'l.json')}, **k}
-    (tmp / 'l.json').write_text(json.dumps({n: [P] for n, P in COL.items()})); return B, tangent.Tangent(B, sp)
+def solve(tmp, how, body=None, cols=None, **k):
+    B = board(tmp, body or grid(how)); sp = {'layer': 'F.Cu', 'gap': .15, 'width': .15, 'edge': .3, 'lines': {'tracks': True} if how == 'tracks' else {'layer': 'User.1'} if how == 'layer' else {'json': str(tmp / 'l.json')}, **k}
+    (tmp / 'l.json').write_text(json.dumps({n: [P] for n, P in (cols or COL).items()})); return B, tangent.Tangent(B, sp)
 
 
 def copper(T):
     """net -> area a filler would leave: higher zones first, the gap around them and around foreign pads"""
-    out = {}; done = []
+    out = {}; done = []; tr = [(s.name.get(a, a), LineString(tangent.bow(p) if len(p) == 3 else p).buffer(T.w / 2)) for s in T.parts for a, p in s.trk]
     for net, q, l, a in sorted(T.zones(), key=lambda z: z[2]):
-        g = q.intersection(T.dom).difference(unary_union([p.geom(T.layer).buffer(T.g) for p in T.pads if p.net != net] + [d.buffer(T.g - 2e-3) for d in done])); done.append(q); out[net] = unary_union([out.get(net, Polygon()), g])
+        g = q.intersection(T.dom).difference(unary_union([p.geom(T.layer).buffer(T.g) for p in T.pads if p.net != net] + [d.buffer(T.g - 2e-3) for d in done] + [t.buffer(T.g) for m, t in tr if m != net])); done.append(g); out[net] = unary_union([out.get(net, Polygon()), g])
     return out
 
 
@@ -128,3 +128,49 @@ def test_voronoi_twin_links(tmp_path):
     N = {'/A': [(2, 7), (9, 7), (9, 3)], '/B': [(18, 9), (11, 9), (11, 13)]}; V = voronoi.Vor(vias(tmp_path, N), {'nets': '/[AB]'}); d = V.parts[0]; t = V.twin([(d, V.link)], d, V.own)    # the board turned by 180 degrees is itself, A and B trade places
     assert set(t) == set(N); f = lambda g: shapely.transform(g, lambda P: [W, H] - P)
     assert shapely.hausdorff_distance(f(unary_union(V.link['/A'])), unary_union(t['/B'])) < .15
+
+
+SLOT = {'/K': [(5, 5), (5, 8), (4, 11)], '/L': [(4.5, 2), (5.6, 4), (5.625, 5), (5.65, 6), (7.5, 7), (8, 10)], '/M': [(6.25, 5), (9, 4), (12, 9)]}        # /L squeezes between a pad of /K and a pad of /M
+
+
+def slot(tmp, **k):
+    return solve(tmp, 'json', ''.join(pad('%s%d' % (n[1:], i), *p, n) for n, P in SLOT.items() for i, p in enumerate(P) if (n, i) not in (('/L', 1), ('/L', 2), ('/L', 3))), SLOT, **k)
+
+
+def test_arcs_and_straights_where_a_zone_is_squeezed(tmp_path):
+    B, T = slot(tmp_path); assert not T.warn, T.warn
+    T.apply(); arcs = [(n, p) for n, p in T.trk if len(p) == 3]; assert arcs and any(len(p) == 2 for _, p in T.trk); sh = T.B.of('P')
+    for n, p in T.trk:
+        c = LineString(tangent.bow(p) if len(p) == 3 else p); d = min(k.geom('F.Cu').distance(c) for k in sh if k.net != n); assert d > T.g + T.w / 2 - 1e-3, (n, p)      # exact clearance to the pad it goes round
+        if len(p) == 3: assert abs(d - T.g - T.w / 2) < 2e-3
+    o = str(tmp_path / 'o.kicad_pcb'); Z.write(B, o); t = open(o).read(); assert t.count('(group "ZT tracks F.Cu"') == 1 and t.count('\n\t(arc\n') == len(arcs)
+    C = Z.model.Board(o); k = len(C.of('T')); assert k == len(T.trk); T2 = tangent.Tangent(C, T.spec); assert T2.gone == k; T2.apply(); Z.write(C, o); t = open(o).read()
+    assert t.count('(group "ZT tracks F.Cu"') == 1 and len(Z.model.Board(o).of('T')) == len(T2.trk) == k                                       # a rerun replaces them
+
+
+def test_few_vertices_same_copper(tmp_path):
+    B, T = slot(tmp_path); _, U = slot(tmp_path, tidy=False); T.apply(); U.apply(); n, m = (sum(a for a, _ in x.vert) for x in (T, U)); assert n < .6 * m, (T.vert, U.vert)
+    a, b = copper(T), copper(U)
+    for k in SLOT:
+        tr = unary_union([LineString(tangent.bow(p) if len(p) == 3 else p).buffer(T.w / 2) for q, p in T.trk if q == k]); d = a[k].union(tr).symmetric_difference(b[k].union(tr)).difference(unary_union([p.geom('F.Cu') for p in T.pads])); assert d.buffer(-.02).is_empty, (k, d.area)
+
+
+def test_outline_fewer():
+    c = [(0, 0), (4, 0), (4, 1), (5, 1.5), (5, 2), (4, 2.5), (4, 4), (2, 4.002), (0, 4)]; r = outline.fewer(c, box(3.9, .5, 6, 3), .1); assert len(r) == 4                          # the bulge lies in the free area, one point is collinear
+    assert len(outline.fewer(c, Polygon(), .1)) == 8
+    A, B = Polygon([(0, 0), (5, 0), (5, 1), (4, 1.02), (3, .98), (2, 1.02), (0, 1)]), Polygon([(0, 1), (2, 1.02), (3, .98), (4, 1.02), (5, 1), (5, 3), (0, 3)]); q = outline.chains({'a': A, 'b': B}, .05)
+    assert sum(len(g.exterior.coords) - 1 for g in q.values()) == 8 and q['a'].intersection(q['b']).area < 1e-9 and abs(q['a'].union(q['b']).area - 15) < 1e-6
+
+
+def test_pools_foreign_place(tmp_path):
+    B, T = solve(tmp_path, 'json'); T.apply(); C = copper(T)
+    for n in COL: z = next(z for z in B.of('Z') if z.net == n); z.d['fills'] = {'F.Cu': [list(p.exterior.coords) for p in Z.parts(C[n])]}
+    for p in B.of('P'):
+        if p.net == '/S1': v = B.add_via(p.net, p.at, .25, .1); B.set_(v.id, v.but(vtype='micro'))
+    P = pools.Pools(B, {'nets': '/(C\\d|S1)', 'foreign': '/S\\d'}); r = P.solve(); assert set(r) == set(COL) | {'/S1'}, P.warn
+    x = Point(r['/S1'][1:3]); h = P.host[('/S1', *r['/S1'][1:3])]; assert all(p.geom('F.Cu').distance(x) > .2 for p in B.of('P')) and C[h].buffer(1e-3).covers(x.buffer(.2))
+    g = [p for p in Z.parts(C[h].difference(x.buffer(.3)).buffer(-.1)) if any(q.net == h and p.distance(q.core) < .1 for q in B.of('P'))]; assert len(g) == 1         # the host is not cut
+
+
+def test_voronoi_few_vertices(tmp_path):
+    V = voronoi.Vor(vias(tmp_path, NET), {'nets': '/[ABD]'}); V.apply(); assert sum(a for a, _ in V.vert) <= 40, V.vert
