@@ -70,6 +70,19 @@ Kinds: (1) POUR — whole-layer GND (both sides on 2L), rail regions; (2) SHAPE 
 - VR2 via arrays: straight rows / rectangular grids, pitch 0.8 (0.6/0.3) or 0.7 when same-net dense; aligned with the pad edge they serve; put the end vias in the zone's 90° corners at (R, R) (→ ZR3) and the rest at R from the edge.
 - PR1 passive rows: same package side by side at courtyard-abutting pitch, identical rotation, exact shared centre line.
 
+## D. SPECIAL CASE: routing a region with zones instead of traces (Anhad 2027-01-01, TriangleNodeMatrix)
+USE WHEN a pad matrix (LEDs, keys, sensors) or its via layer is to be all copper: every net is a zone, no free traces. Overrides ZR1 (octilinear, 135° corners), ZR2 (one fillet radius) and ZR4 (min width 0.25) inside that region only. Tool: `tools/zonekit.py`, `references/zonekit.md`.
+- ZT1 GAP = MIN WIDTH. Use one number g for zone clearance and minimum copper width (0.10 on TriangleNodeMatrix). A line that squeezes between two pads then takes exactly 3g.
+- ZT2 BORDERS ARE TANGENTS. A border is a straight line tangent to two rounded shapes: the corner of an own pad, or the clearance corner (pad radius + g) of a foreign pad the zone goes round. String these together like a taut string.
+- ZT3 SQUEEZE ARC. Where a zone leaves a slot between two foreign pads, its minimum-width strip goes on round the pad corner as an arc of the same width, and the next border is tangent to that arc. Draw it as a real ARC TRACK on the zone's net (width g, radius pad corner + 1.5g, concentric), not as points in the outline.
+- ZT4 ORDER. Outline first the zones whose borders are known, then the zone whose far side is ambiguous (squeeze arcs). The zone left between them gets a loose outline and a lower priority: KiCad fills the rest and gives it the matching tangents.
+- ZT5 FREE SPACE. Where a zone can spread, continue the nearest clearance border straight on, horizontally or vertically. No orphan voids.
+- ZT6 FEWEST POINTS. Never approximate a curve with many points. Rounding comes from: arc tracks on the net, rounded pad corners, clearance borders, KiCad's minimum-width rounding, and the zone fillet. Put vertices where they are hidden: inside own pads, inside foreign clearance, under a zone of higher priority.
+- ZT7 VIAS AFTER THE ZONES. Microvias in the centre of pads. Through vias where a broken pattern leaves a pool of copper, or along the board edge. Then run the zones again round the vias.
+- ZT8 VIA LAYER = VORONOI. (1) Link the vias of each net to their nearest neighbours with straight lines: this is the topology, links of different nets must not cross. (2) Grow circles from all vias at the same rate: vias that connect to the zone around them start at radius 0, all others at the clearance. (3) The bisectors, drawn g wide, divide the whole layer. (4) One zone per net along them, rounded corners, priorities set so KiCad fills as intended.
+- ZT9 HIGH-CURRENT NETS in such a board: the supply pins of a connector get the largest possible copper on every layer that reaches them, straight to the row of strips or vias they feed. Signals go to the outer end of the row, not between the pin and its strips.
+- FP1 FINE-PITCH QFN IN A TIGHT CORNER: lands of unused pins may be left out of a custom footprint, so the ground pour reaches the exposed pad. Courtyard close to the lands (0.10 mm used).
+
 ## C. Agent procedure for a zone
 1. decide kind (pour / shape / keepout), net, priority (unique among overlaps), clearance 0.15 (HV 0.4), min width 0.25, pad connection solid, islands (pour: always; shape: never + verify), Fillet R (ZR2). Project: zones_allow_external_fillets true (once per board).
 2. draw the region as ONE octilinear polygon hugging pad edges (vertices on grid/pad edges), every edge ≥ ZR6 length.
