@@ -20,7 +20,7 @@ PURPOSE: authoritative, measured spec of Anhad Sawhney's hand PCB layout/routing
 8. `skill/anhad-pcb-style/references/evolution.md` — evidence/trend; resolve ambiguity toward the latest boards
 
 ## Repo layout
-- `skill/anhad-pcb-style/` — the skill (also distributed as `anhad-pcb-style.skill`); `tools/` = audit/render scripts + `pcbtool.py`/`pcbkit/` routing toolkit (Python, KiCad only for DRC/refill) + `riverkit/` topology-first routing tools (ordered bundles, waypoints, virtual board, layer plan, power; `dump.py`/`apply_board.py` need KiCad python); `tools/tests/` pytest on fixtures
+- `skill/anhad-pcb-style/` — the skill (also distributed as `anhad-pcb-style.skill`); `tools/` = audit/render scripts + `pcbtool.py`/`pcbkit/` routing toolkit (Python, KiCad only for DRC/refill) + `riverkit/` topology-first routing tools (ordered bundles, waypoints, virtual board, layer plan, power; `dump.py`/`apply_board.py` need KiCad python) + `octiroute/` two-layer trial route to exact 45° geometry (LP); `tools/tests/` pytest on fixtures
 - `evidence/metrics/` — raw measurements per board (json/txt) used to derive every number
 - `evidence/renders/` — per-layer renders + zooms of representative human-routed regions (visual reference for "what it should look like")
 - `gerbers/`, `images/` — source material (older boards only available as gerbers/screenshots)
