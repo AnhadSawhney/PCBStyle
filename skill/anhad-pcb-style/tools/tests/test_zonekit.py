@@ -1,0 +1,130 @@
+"""zonekit on synthetic boards: staggered pad grid at 2.6 x 2.2 mm (slanted column nets, island pads), via grid for the inner layer. No KiCad and no fixture needed."""
+import itertools, json, math, os, sys
+import pytest
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+shapely = pytest.importorskip('shapely'); pytest.importorskip('numba'); pytest.importorskip('scipy'); pytest.importorskip('skimage')
+import numpy as np
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
+from zonekit import common as Z, pools, tangent, voronoi
+
+W, H = 20, 16
+HEAD = '(kicad_pcb\n\t(version 20260206)\n\t(generator "pcbnew")\n\t(generator_version "10.0")\n\t(general\n\t\t(thickness 0.8)\n\t)\n\t(paper "A4")\n\t(layers\n\t\t(0 "F.Cu" signal)\n\t\t(4 "In1.Cu" signal)\n\t\t(6 "In2.Cu" signal)\n\t\t(2 "B.Cu" signal)\n\t\t(25 "Edge.Cuts" user)\n\t\t(39 "User.1" user)\n\t)\n\t(setup\n\t)\n'
+_n = itertools.count(1)
+
+
+def uid(): return '%08d-0000-4000-8000-000000000000' % next(_n)
+
+
+def pad(ref, x, y, net, w=.8, h=.8, r=.2):
+    return '\t(footprint "t:P"\n\t\t(layer "F.Cu")\n\t\t(uuid "%s")\n\t\t(at %g %g)\n\t\t(property "Reference" "%s"\n\t\t\t(at 0 0 0)\n\t\t\t(layer "F.Fab")\n\t\t\t(uuid "%s")\n\t\t)\n\t\t(pad "1" smd roundrect\n\t\t\t(at 0 0)\n\t\t\t(size %g %g)\n\t\t\t(layers "F.Cu" "F.Mask")\n\t\t\t(roundrect_rratio %g)\n\t\t\t(net "%s")\n\t\t\t(uuid "%s")\n\t\t)\n\t)\n' % (uid(), x, y, ref, uid(), w, h, r / min(w, h), net, uid())
+
+
+def line(kind, a, b, layer, net=None): return '\t(%s\n\t\t(start %.4f %.4f)\n\t\t(end %.4f %.4f)\n\t\t%s\n\t\t(layer "%s")\n%s\t\t(uuid "%s")\n\t)\n' % (kind, *a, *b, '(width 0.1)' if kind == 'segment' else '(stroke\n\t\t\t(width 0.05)\n\t\t\t(type default)\n\t\t)', layer, '\t\t(net "%s")\n' % net if net else '', uid())
+
+
+def board(tmp, body, name='b'):
+    f = tmp / (name + '.kicad_pcb'); f.write_text(HEAD + body + '\t(gr_rect\n\t\t(start 0 0)\n\t\t(end %g %g)\n\t\t(stroke\n\t\t\t(width 0.05)\n\t\t\t(type default)\n\t\t)\n\t\t(fill no)\n\t\t(layer "Edge.Cuts")\n\t\t(uuid "%s")\n\t)\n)\n' % (W, H, uid())); (tmp / (name + '.kicad_pro')).write_text('{}'); return Z.model.Board(str(f))
+
+
+COL = {'/C%d' % c: [(2.6 + 2.6 * c + .5 * r, 2.5 + 2.2 * r) for r in range(6)] for c in range(6)}
+
+
+def grid(lines):
+    """column nets /C0.. slanted to the right, an island pad /S.. between two columns in every other row"""
+    o = ''.join(pad('%s%d' % (n[1:], r), x, y, n) for n, P in COL.items() for r, (x, y) in enumerate(P))
+    o += ''.join(pad('S%d%d' % (c, r), 2.6 + 2.6 * c + .5 * r + 1.3, 2.5 + 2.2 * r, '/S%d' % r, .5, .5, .1) for c in range(5) for r in (1, 3))
+    if lines == 'tracks': o += ''.join(line('segment', a, b, 'F.Cu', n) for n, P in COL.items() for a, b in zip(P, P[1:]))
+    if lines == 'layer': o += ''.join(line('gr_line', a, b, 'User.1') for P in COL.values() for a, b in zip(P, P[1:]))
+    return o
+
+
+def solve(tmp, how, **k):
+    B = board(tmp, grid(how)); sp = {'layer': 'F.Cu', 'gap': .15, 'width': .15, 'edge': .3, 'lines': {'tracks': True} if how == 'tracks' else {'layer': 'User.1'} if how == 'layer' else {'json': str(tmp / 'l.json')}, **k}
+    (tmp / 'l.json').write_text(json.dumps({n: [P] for n, P in COL.items()})); return B, tangent.Tangent(B, sp)
+
+
+def copper(T):
+    """net -> area a filler would leave: higher zones first, the gap around them and around foreign pads"""
+    out = {}; done = []
+    for net, q, l, a in sorted(T.zones(), key=lambda z: z[2]):
+        g = q.intersection(T.dom).difference(unary_union([p.geom(T.layer).buffer(T.g) for p in T.pads if p.net != net] + [d.buffer(T.g - 2e-3) for d in done])); done.append(q); out[net] = unary_union([out.get(net, Polygon()), g])
+    return out
+
+
+@pytest.mark.parametrize('how', ['json', 'tracks', 'layer'])
+def test_tangent_covers_and_connects(tmp_path, how):
+    B, T = solve(tmp_path, how); assert not T.warn, T.warn
+    C = copper(T); assert set(COL) <= set(C)
+    for n in COL:
+        g = max(Z.parts(C[n].buffer(-.06)), key=lambda p: p.area); assert all(g.buffer(.07).contains(Point(p.at)) for p in T.pads if p.net == n), n      # one piece, wide enough everywhere
+    for p in T.pads: assert all(p.geom('F.Cu').distance(g) > T.g - 5e-3 for n, g in C.items() if n != p.net)
+    free = T.dom.difference(unary_union([p.geom('F.Cu').buffer(T.g) for p in T.pads])); assert unary_union(list(C.values())).area > .75 * free.area
+
+
+def test_tangent_strings_touch_the_offset_circles(tmp_path):
+    B, T = solve(tmp_path, 'json'); n = 0
+    for x in T.parts[0].str:
+        for w in x['wraps']:
+            p = w['p']; assert abs(math.dist(p, w['c']) - w['r']) < 1e-6; n += 1
+            if w['pad'] != '#edge': k = B.items[w['pad']]; assert abs(k.geom('F.Cu').distance(Point(p)) - w['off']) < .01                       # offset counted from the rounded pad
+    assert n > 3
+
+
+def test_tangent_write_and_rerun_replace(tmp_path):
+    B, T = solve(tmp_path, 'json'); T.apply(); k = len(B.of('Z')); Z.write(B, str(tmp_path / 'o.kicad_pcb')); C = Z.model.Board(str(tmp_path / 'o.kicad_pcb')); assert len(C.of('Z')) == k >= 6
+    assert len({z.d['prio'] for z in C.of('Z')}) == k and all(z.d['smooth'] == 'fillet' for z in C.of('Z'))
+    T2 = tangent.Tangent(C, T.spec); assert T2.apply()[0] == k; assert len(C.of('Z')) == k
+
+
+def test_pools_places_legal_vias(tmp_path):
+    B, T = solve(tmp_path, 'json'); T.apply(); C = copper(T)
+    for n in COL: z = next(z for z in B.of('Z') if z.net == n); z.d['fills'] = {'F.Cu': [list(p.exterior.coords) for p in Z.parts(C[n])]}
+    P = pools.Pools(B, {'nets': '/C\\d', 'hole_to_hole': .25}); r = P.solve(); assert set(r) == set(COL), P.warn
+    c = {n: Point(v[1:3]).buffer(.2) for n, v in r.items()}
+    for n, v in c.items():
+        assert B.outline.exterior.distance(v) > .19 and all(p.geom('F.Cu').distance(v) > .04 for p in B.of('P'))
+        if P.sag.get(n, 0) <= 0: assert C[n].buffer(.01).covers(v)
+    P.write(r); assert len(B.of('V')) == 6
+
+
+def vias(tmp, nets, other=()):
+    B = board(tmp, '', 'v')
+    for n, P in nets.items():
+        for p in P: B.add_via(n, p, .4, .2)
+    for p in other: B.add_via('/X', p, .4, .2)
+    return B
+
+
+NET = {'/A': [(3, 3), (9, 4), (16, 3)], '/B': [(3, 7), (10, 8), (17, 7)], '/D': [(4, 13), (10, 12.5), (16, 13)]}
+
+
+def regions(V): return {n: unary_union(ps) for n, ps in V.poly.items()}
+
+
+def test_voronoi_divides_the_layer(tmp_path):
+    B = vias(tmp_path, NET, [(6, 5), (13, 10)]); V = voronoi.Vor(B, {'nets': '/[ABD]', 'gap': .15, 'neck': .3}); assert not V.warn
+    R = regions(V); assert set(R) == set(NET)
+    for n, ps in V.poly.items(): assert len(ps) == 1 and all(ps[0].contains(Point(p)) for p in NET[n])
+    for a, b in itertools.combinations(R, 2): assert R[a].distance(R[b]) > .15 - 1e-3
+    assert unary_union(list(R.values())).area > .93 * V.dom.area and all(h in NET for h in V.host.values()) and min(V.W.values()) > .3
+
+
+def test_voronoi_links_a_split_net(tmp_path):
+    N = {'/A': [(2, 8), (18, 8)], '/B': [(10, 5), (10, 2)], '/D': [(10, 11), (10, 14)]}; V = voronoi.Vor(vias(tmp_path, N), {'nets': '/[ABD]'})
+    assert '/A' in V.use and V.note and len(V.poly['/A']) == 1 and all(V.poly['/A'][0].contains(Point(p)) for p in N['/A'])
+
+
+def test_voronoi_goes_round(tmp_path):
+    N = {'/A': [(2, 8), (18, 8)], '/B': [(10, 3), (10, 13)]}; V = voronoi.Vor(vias(tmp_path, N), {'nets': '/[AB]'}); assert not V.warn                       # straight lines would cross
+    a, b = (unary_union(V.link[n]) for n in ('/A', '/B')); assert not a.intersects(b) and all(len(p) == 1 for p in V.poly.values())
+
+
+def test_voronoi_write(tmp_path):
+    V = voronoi.Vor(vias(tmp_path, NET), {'nets': '/[ABD]'}); V.apply(); o = str(tmp_path / 'w.kicad_pcb'); Z.write(V.B, o); C = Z.model.Board(o); assert len(C.of('Z')) == 3 and all(list(z.layers) == ['In1.Cu'] for z in C.of('Z'))
+
+
+def test_voronoi_twin_links(tmp_path):
+    N = {'/A': [(2, 7), (9, 7), (9, 3)], '/B': [(18, 9), (11, 9), (11, 13)]}; V = voronoi.Vor(vias(tmp_path, N), {'nets': '/[AB]'}); d = V.parts[0]; t = V.twin([(d, V.link)], d, V.own)    # the board turned by 180 degrees is itself, A and B trade places
+    assert set(t) == set(N); f = lambda g: shapely.transform(g, lambda P: [W, H] - P)
+    assert shapely.hausdorff_distance(f(unary_union(V.link['/A'])), unary_union(t['/B'])) < .15

@@ -14,6 +14,7 @@ PURPOSE: authoritative, measured spec of Anhad Sawhney's hand PCB layout/routing
 6b. `skill/anhad-pcb-style/references/conventions_review.md` — flags vs common practice
 7. `skill/anhad-pcb-style/references/tooling.md` — MCP/CLI stack
 7a. skill/anhad-pcb-style/references/pcbdesk.md — tools/desk.py, the default tool for editing a board (tracks, zones, bundles, cells; checks and pictures built in; push into pcbnew)
+7a2. skill/anhad-pcb-style/references/zonekit.md — tools/zonekit.py, layers made only of zones (LED/key matrices): tangent borders, vias in the pools, Voronoi inner layer
 7b. `skill/anhad-pcb-style/references/routing_tools.md` — `tools/pcbtool.py` routing/editing toolkit (router, fanouts, buses, check, islands, irdrop, DRC, renders, question packs)
 7c. `skill/anhad-pcb-style/references/functional_audit.md` — unified non-aesthetic pre-fab checklist (ERC/DRC, power, digital, BOM, DFA, DFM, PI, SI/EMC, system); one agent per domain letter
 8. `skill/anhad-pcb-style/references/evolution.md` — evidence/trend; resolve ambiguity toward the latest boards
